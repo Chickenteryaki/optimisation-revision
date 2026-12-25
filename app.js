@@ -65,8 +65,33 @@ const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${na
 function header(on) {
   top.className = 'bar'; top.innerHTML = `<a class="logo" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-28 16 16)"><ellipse class="a" cx="16" cy="16" rx="14" ry="9.6"/><ellipse class="b" cx="16" cy="16" rx="8.2" ry="5.4"/></g><circle cx="16" cy="16" r="2.4"/></svg><span>Optimisation</span></a>
   <nav aria-label="Main"><a href="#/topics"${on === 'topics' ? ' aria-current="page"' : ''}>Topics</a><a href="#/mix"${on === 'mix' ? ' aria-current="page"' : ''}>Mixed practice</a><a href="#/mocks"${on === 'mocks' ? ' aria-current="page"' : ''}>Mock papers</a></nav>
-  <div class="tools"><button class="ib" data-do="search" aria-label="Search questions" title="Search (/)">${ico('search')}</button><button class="ib" data-do="theme" aria-label="Switch between light and dark" title="Light or dark">${ico('sun')}</button></div>`;
+  <div class="tools"><a class="cd" id="cd" href="#/exam"></a><button class="ib" data-do="search" aria-label="Search questions" title="Search (/)">${ico('search')}</button><button class="ib" data-do="theme" aria-label="Switch between light and dark" title="Light or dark">${ico('sun')}</button></div>`; badge();
 }
+const topOf = h => /^#\/topics/.test(h) ? $('#topics').offsetTop - 70 : /^#\/exam/.test(h) ? $('#when').offsetTop - 60 : 0;
+function badge() { const d = daysLeft(), e = $('#cd'); if (e) { e.hidden = d === null || d < 0; e.innerHTML = d === 0 ? '<b>Exam today</b>' : `<b>${num(d || 0)}</b> day${d === 1 ? '' : 's'} left`; } }
+
+/* ---------- motion. Nothing here delays an action, and calm() switches it off for people who prefer less motion */
+const OUT = 'cubic-bezier(.23,1,.32,1)', INOUT = 'cubic-bezier(.77,0,.175,1)', fine = matchMedia('(hover: hover) and (pointer: fine)'), shown = new Set();
+function play(svg) { // every topic figure carries out its own method once
+  if (!svg || svg._on || calm()) return; svg._on = true; const T = 1500, go = $$('.go', svg), all = []; const an = (e, k, o) => all.push(e.animate(k, Object.assign({ duration: T, fill: 'backwards' }, o)));
+  for (const c of go) {
+    const v = c.dataset.p.split(' ').map(Number), P = []; for (let i = 0; i < v.length; i += 2) P.push([v[i], v[i + 1]]); const step = c.dataset.how === 'step';
+    const len = P.map((p, i) => i ? Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), sum = a => a.reduce((x, y) => x + y, 0), cost = len.map((l, i) => i ? (step ? Math.sqrt(l) + .6 : 1) : 0), tot = sum(cost), L = sum(len); let a = 0, b = 0;
+    const at = cost.map((x, i) => { a += x; b += len[i]; return [a / tot, b / L]; });
+    an(c, P.map((p, i) => ({ offset: Math.min(1, at[i][0] * .9), opacity: 1, transform: `translate(${p[0]}px,${p[1]}px)`, easing: step ? INOUT : 'linear' })).concat({ offset: 1, opacity: 0, transform: `translate(${P[P.length - 1].join('px,')}px)` }), { easing: c.dataset.how === 'curve' ? INOUT : 'linear' });
+    const s = $('.s', svg); if (step && s) { const n = s.getTotalLength(); an(s, at.map(([o, d]) => ({ offset: Math.min(1, o * .9), strokeDasharray: `${n} ${n}`, strokeDashoffset: n * (1 - d), easing: INOUT })).concat({ offset: 1, strokeDasharray: `${n} ${n}`, strokeDashoffset: 0 }));
+      $$('.s0', svg).forEach(e => { const q = [+e.getAttribute('cx'), +e.getAttribute('cy')], j = P.reduce((m, p, i) => Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(P[m][0] - q[0], P[m][1] - q[1]) ? i : m, 0); an(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: at[j][0] * .9 * T }); }); }
+  }
+  $$('[data-s]', svg).forEach(e => { const [x, y] = e.dataset.s.split(' '); an(e, [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: T * .85, easing: INOUT }); });
+  $$('.gr', svg).forEach(e => an(e, [{ opacity: 1, transform: 'scale(.12)' }, { opacity: 1, transform: 'scale(1)', offset: .85 }, { opacity: 0, transform: 'scale(1)' }], { easing: INOUT }));
+  $$('.saw', svg).forEach(e => { const n = e.getTotalLength(); an(e, [{ strokeDasharray: `${n} ${n}`, strokeDashoffset: n }, { strokeDasharray: `${n} ${n}`, strokeDashoffset: 0 }], { duration: T * .9, easing: INOUT }); });
+  $$('.p', svg).forEach(e => an(e, [{ transform: 'scale(1)' }, { transform: 'scale(2)' }, { transform: 'scale(1)' }], { duration: 420, delay: T * .84, easing: OUT }));
+  Promise.allSettled(all.map(x => x.finished)).then(() => { svg._on = false; });
+}
+function roll(e, from, to, ms = 1000) { if (calm() || from === to) { e.textContent = num(to); return; } const t0 = performance.now(); e._to = to; const f = t => { if (e._to !== to || !e.isConnected) return; const u = Math.min(1, (t - t0) / ms); e.textContent = num(Math.round(from + (to - from) * (1 - Math.pow(1 - u, 4)))); if (u < 1) requestAnimationFrame(f); }; e.textContent = num(from); requestAnimationFrame(f); setTimeout(() => { if (e._to === to) { e._to = null; e.textContent = num(to); } }, ms + 60); }
+let sight; function onSight(root, map) { sight && sight.disconnect(); sight = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting && (x.intersectionRatio >= .55 || !x.target.dataset.t)) { sight.unobserve(x.target); map(x.target); } }), { threshold: [.15, .55] }); return sight; }
+const pop = (els, gap, max = 360) => { if (!calm()) els.forEach((e, i) => e.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(max, i * gap), easing: OUT, fill: 'backwards' })); };
+let flip = null; // the picture travels from the topic row to the head of the pack page
 
 /* ---------- home */
 let field; const killField = () => { field && field.stop(); field = null; };
@@ -75,22 +100,34 @@ function progressText() {
   let b = t.re ? `${many(t.re, 'question')} to redo.` : 'Nothing waiting to be redone.';
   return [`${num(t.ok)} of ${num(t.n)} done`, b];
 }
-function plan() {
-  if (!S.exam) return ''; const d = Math.ceil((new Date(S.exam + 'T09:00') - Date.now()) / DAY), t = tally(allIds()), left = t.n - t.ok;
-  if (isNaN(d)) return ''; return d < 0 ? 'That date has passed.' : d === 0 ? 'Good luck today.' : `${many(d, 'day')} left. To finish every question: ${num(Math.ceil(left / d))} a day.`;
+const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
+function daysLeft() { if (!/^20\d\d-\d\d-\d\d$/.test(S.exam)) return null; const d = Math.round((day0(S.exam + 'T12:00') - day0(Date.now())) / DAY); return isNaN(d) ? null : d; }
+function calendar(d) { // one square per day, one column per week
+  const now = day0(Date.now()), w0 = (now.getDay() + 6) % 7, n = w0 + d, cols = Math.floor(n / 7) + 1; if (d < 1 || cols > 40) return ''; let o = '';
+  for (let i = w0; i <= n; i++) o += `<rect class="${i === n ? 'x' : i === w0 ? 't' : ''}" style="--i:${Math.floor(i / 7)}" x="${Math.floor(i / 7) * 14 + 1}" y="${i % 7 * 14 + 1}" width="11" height="11" rx="2.5"/>`;
+  return `<figure class="cal"><svg viewBox="0 0 ${cols * 14} 98" style="max-width:${Math.min(cols * 21, 420)}px" role="img" aria-label="${many(d, 'day')} until the exam">${o}</svg><figcaption>One square per day, one column per week. <span class="nw">The <i class="k xk"></i> is your exam.</span></figcaption></figure>`;
 }
+function plan() {
+  const d = daysLeft(); if (d === null) return '<h2>When is your exam?</h2><p>Set the date to see the days left and how many questions to do each day.</p>';
+  if (d < 0) return '<h2>That date has passed</h2><p>Set the next exam date to start a new countdown.</p>';
+  if (d === 0) return '<h2 class="today">Good luck today</h2><p>Skim the exam conventions on the <a href="#/about">About page</a>, then stop revising.</p>';
+  const ids = allIds(), t0 = +day0(Date.now()), today = ids.filter(i => stat(i) === 1 && S.m[i][1] >= t0).length, left = ids.length - tally(ids).ok, goal = Math.ceil((left + today) / d);
+  const g = !left ? '<p>Every question is done.</p>' : `<p class="goal"><b>${num(today)} of ${num(goal)}</b> done today. ${num(goal)} a day covers every question before the exam.</p><div class="tb1"><i style="transform:scaleX(${Math.min(1, today / goal)})"></i></div>`;
+  return `<div class="count"><div><strong id="days">${num(d)}</strong><span>day${d === 1 ? '' : 's'} until your exam</span></div>${calendar(d)}</div>${g}`;
+}
+function levelBars() { const ids = allIds(); return `<ul class="lbars">${[...LV].map((l, i) => { const t = tally(ids.filter(x => lvOf(x) === l)); return `<li class="lv${l}"><span>${LN[l]}</span><div><i style="--i:${i};transform:scaleX(${t.ok / t.n})"></i></div><em>${num(t.ok)} of ${num(t.n)}</em></li>`; }).join('')}</ul>`; }
 function topicRows() {
-  return `<div class="topics">${D.index.topics.map(([t, n, d, f]) => `<div class="tr"><div class="fig">${f}</div><div class="tn"><h3>${n}</h3><p>${d}</p></div>${['S1', 'S2'].map(s => { const k = `${s}-${t}`, a = tally(idsOf(k)); return `<a class="pk" href="#/pack/${k}" aria-label="${n}, set ${s[1]}: ${a.ok} of ${a.n} done"><span><b>Set ${s[1]}</b><em>${a.ok} of ${a.n}</em></span>${mini(k)}</a>`; }).join('')}</div>`).join('')}</div>`;
+  return `<div class="topics">${D.index.topics.map(([t, n, d, f]) => `<div class="tr" data-t="${t}"><div class="fig">${f}</div><div class="tn"><h3>${n}</h3><p>${d}</p></div>${['S1', 'S2'].map(s => { const k = `${s}-${t}`, a = tally(idsOf(k)); return `<a class="pk" href="#/pack/${k}" aria-label="${n}, set ${s[1]}: ${a.ok} of ${a.n} done"><span><b>Set ${s[1]}</b><em>${a.ok} of ${a.n}</em></span>${mini(k)}</a>`; }).join('')}</div>`).join('')}</div>`;
 }
 function home() {
-  header(''); const fresh = !S.last, go = S.last || 'T1-E01', re = redo().length, [h, p] = progressText();
+  header(''); packSeen = ''; const fresh = !S.last, go = S.last || 'T1-E01', re = redo().length, [h, p] = progressText();
   main.className = 'home'; main.innerHTML = `
   <section class="hero"><div class="field" id="field"></div>
     <div class="ht"><h1>Optimisation, one question at a time</h1><p>${num(allIds().length)} questions on eight topics, from easy to very hard, each with a full solution.</p>
       <div class="acts"><a class="btn" href="#/q/${fresh ? go : nextFrom(go)}">${fresh ? 'Start with question 1' : `Continue: topic ${packOf(nextFrom(go)).slice(4)}, ${label(nextFrom(go)).toLowerCase()}`}</a><button class="btn alt" data-do="quick">Practise 10 mixed</button></div></div>
     <div class="play"><p id="read" aria-live="polite"></p><div class="pc">${seg('method', Object.entries(Field.M), 'grad')}<select id="fn" aria-label="Function">${Object.entries(Field.F).map(([a, b]) => `<option value="${a}">${b.name}</option>`).join('')}</select></div></div>
   </section>
-  <section class="wrap prog"><div><h2>${h}</h2><p>${p}${re ? ` <button class="ln" data-do="redo">Redo ${re > 20 ? 'the oldest 20' : re === 1 ? 'it' : `these ${re}`}</button>` : ''}</p></div><div class="exam"><label for="exam">Exam date</label><input type="date" id="exam" value="${esc(S.exam)}"><span id="plan">${plan()}</span></div></section>
+  <section class="wrap prog" id="when"><div class="when"><div id="plan">${plan()}</div><label class="exam">Exam date <input type="date" id="exam" value="${esc(S.exam)}"></label></div><div class="done"><h2>${h}</h2><p>${p}${re ? ` <button class="ln" data-do="redo">Redo ${re > 20 ? 'the oldest 20' : re === 1 ? 'it' : `these ${re}`}</button>` : ''}</p>${levelBars()}</div></section>
   <section class="wrap" id="topics"><div class="sh"><h2>Topics</h2>${legend}</div><p class="lead">Do Set 1 of a topic first. Come back to Set 2 a few days later, without notes: its questions are all new.</p>${topicRows()}</section>
   <section class="wrap two"><div><h2>Mixed practice</h2><p>In the exam nobody tells you which topic a question belongs to. Mixed sessions jump between topics and bring back what you marked Redo.</p><a class="btn alt" href="#/mix">Choose topics and levels</a></div>
     <div><h2>Mock papers</h2><p>Four papers of four questions, 20 marks each, with a clock and a place to enter your marks. Keep them for the end.</p><a class="btn alt" href="#/mocks">See the mock papers</a></div></section>
@@ -100,6 +137,9 @@ function home() {
     const at = q => '(' + q.end.map(v => Math.abs(v) < 5e-4 ? '0' : v.toFixed(2).replace(/\.?0+$/, '').replace('-', '−')).join(', ') + ')', o = Object.keys(NM).filter(m => m !== st.m), same = o.every(m => at(r[m]) === at(a));
     $('#read').innerHTML = `<b>${up(NM[st.m])} takes ${many(a.steps, 'step')}</b> to reach the minimum at ${at(a)}. ` + (same ? `${up(NM[o[0]])} takes ${num(r[o[0]].steps)}, ${NM[o[1]]} takes ${num(r[o[1]].steps)}.` : `From the same point ${o.map(m => `${NM[m]} ends at ${at(r[m])} after ${num(r[m].steps)}`).join(', and ')}.`) + ' Click the surface to start somewhere else.'; } });
   if (!field) $('.play').remove();
+  const w = $('#when'), first = !shown.has('when'); if (first && !calm()) w.classList.add('wait');
+  const o = onSight(main, e => { if (e === w || e.closest('#when')) { if (shown.has('when')) return; shown.add('when'); w.classList.remove('wait'); const n = $('#days'), d = daysLeft(); if (n) roll(n, Math.max(d + 30, Math.round(d * 1.35)), d, 1100); } else { shown.add(e.dataset.t); play($('.fig svg', e)); } });
+  if (first) o.observe($('.count,.when', w)); $$('.tr').forEach(e => { if (!shown.has(e.dataset.t)) o.observe(e); e.addEventListener('pointerenter', () => { if (fine.matches) play($('.fig svg', e)); }); e.addEventListener('focusin', () => play($('.fig svg', e))); });
 }
 const nextFrom = id => { // the question itself, else the next open one in its pack, else the next unfinished pack
   const k = packOf(id), L = idsOf(k), open = i => stat(i) !== 1; if (!stat(id)) return id; const n = L.slice(L.indexOf(id) + 1).find(x => !stat(x)) || L.find(x => !stat(x)) || L.find(open); if (n) return n;
@@ -107,14 +147,17 @@ const nextFrom = id => { // the question itself, else the next open one in its p
 const foot = home => `<footer class="wrap"><p>Unofficial revision material, not affiliated with Imperial College London. <a href="#/about">About these questions</a></p>${home ? '' : '<p><button class="ln" data-do="export">Save progress</button> <button class="ln" data-do="import">Load progress</button></p>'}</footer>`;
 
 /* ---------- pack */
+let packSeen = '';
 function pack(k, tab, lv) {
   header('topics'); const [t, n, d, f] = topic(k), L = idsOf(k), a = tally(L), go = nextIn(k); tab = tab || 'grid';
   main.className = 'pack'; main.innerHTML = `
   <section class="wrap ph"><div><h1>${n}</h1><p>${d}</p><div class="acts"><a class="btn" href="#/q/${go}">${a.ok || a.re ? `Continue: ${label(go).toLowerCase()}` : 'Start with easy 1'}</a>${a.re ? `<button class="btn alt" data-do="redo" data-k="${k}">Redo ${a.re}</button>` : ''}<button class="btn alt" data-do="random" data-k="${k}">Random question</button></div></div><div class="fig big">${f}</div></section>
   <div class="tabs"><div class="wrap"><nav aria-label="Pack">${[['grid', 'Questions'], ['guide', 'Topic guide'], ['list', 'Read as a list']].map(([v, x]) => `<a href="#/${v === 'grid' ? 'pack' : v}/${k}"${v === tab ? ' aria-current="page"' : ''}>${x}</a>`).join('')}</nav><nav class="sets" aria-label="Set">${['S1', 'S2'].map(s => `<a href="#/${tab === 'grid' ? 'pack' : tab}/${s}-${t}"${s === k.slice(0, 2) ? ' aria-current="page"' : ''}>Set ${s[1]}</a>`).join('')}</nav></div></div>
   <section class="wrap" id="body"></section>${foot()}`;
-  const b = $('#body');
-  if (tab === 'grid') b.innerHTML = `${grid(k)}${legend}`;
+  const b = $('#body'), art = $('.ph .fig svg'); art.addEventListener('pointerenter', () => play(art));
+  if (flip && Date.now() - flip.t < 1500 && !calm()) { const r = art.getBoundingClientRect(), a = flip.r, box = art.parentNode; box.style.zIndex = 5; art.animate([{ transform: `translate(${a.left - r.left}px,${a.top - r.top}px) scale(${a.width / r.width})` }, { transform: 'none' }], { duration: 480, easing: INOUT }).finished.then(() => { box.style.zIndex = ''; play(art); }, () => {}); } else if (packSeen !== k) play(art);
+  flip = null;
+  if (tab === 'grid') { b.innerHTML = `${grid(k)}${legend}`; if (packSeen !== k) $$('.cells', b).forEach(c => pop($$('.ok,.re', c), 9)); packSeen = k; }
   else return load(k).then(p => {
     if (tab === 'guide') {
       b.innerHTML = `<div class="guide"><nav class="toc" aria-label="Contents"></nav><article class="paper prose">${p.guide}</article></div>`; const art = $('article', b); let H = $$('h2', art); if (H.length < 4) H = $$('h1,h2,.boxt', art);
@@ -143,6 +186,7 @@ async function question(id, inSes) {
     <div class="paper qt">${q[2]}</div>
     <div class="ans">${q[3] ? `<div class="hint" hidden><h2>Hint</h2><div class="paper">${q[3]}</div></div>` : ''}<div class="sols">${q[4].map((s, j) => `<div class="part" hidden data-p="${j}"><div class="paper">${s}</div></div>`).join('')}</div></div></article>
     <div class="dock"><div class="col"><a class="nav" ${i > 0 ? `href="${Q.url(L[i - 1])}"` : 'aria-disabled="true"'} title="Previous (left arrow)">Previous</a><div class="mid"></div><a class="nav" ${i < L.length - 1 ? `href="${Q.url(L[i + 1])}"` : 'aria-disabled="true"'} title="Next (right arrow)">Skip</a></div></div>`;
+  if (justMarked && !calm()) { const e = $(`.strip a[href$="/${justMarked}"]`); e && e.animate([{ transform: 'scaleY(3)' }, { transform: 'none' }], { duration: 420, easing: OUT }); } justMarked = '';
   tex($('.qt')); Q.name = j => n > 1 ? `Show part (${letters[j]})` : 'Show solution'; dock();
   const nx = L[i + 1]; if (nx && packOf(nx) !== k) load(packOf(nx)).catch(() => {});
 }
@@ -155,15 +199,16 @@ function reveal(all) {
   dock(); ($('.dock [data-do=show]') || main).focus({ preventScroll: true }); /* never focus Got it: a further Space would mark the question */ const r = first.getBoundingClientRect(); if (r.top > innerHeight * .62) scrollBy({ top: r.top - innerHeight * .34, behavior: calm() ? 'auto' : 'smooth' });
 }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden;
+let justMarked = '';
 function mark(v) {
   const { id, L, i, url, inSes } = Q, old = S.m[id]; if (Q.shown < Q.q[4].length) return;
-  S.m[id] = [v, Date.now()]; save(); const here = location.hash, undo = () => { if (old) S.m[id] = old; else delete S.m[id]; save(); if (location.hash === here) route(); else location.hash = here; };
-  toast(`${label(id)}: ${v === 1 ? 'got it' : 'marked to redo'}.`, undo);
+  S.m[id] = [v, Date.now()]; save(); justMarked = id; const lvl = inSes ? null : tally(L.filter(x => lvOf(x) === lvOf(id))), full = lvl && v === 1 && lvl.ok === lvl.n && !(old && old[0] === 1); const here = location.hash, undo = () => { if (old) S.m[id] = old; else delete S.m[id]; save(); if (location.hash === here) route(); else location.hash = here; };
+  toast(full ? `<b>${LN[lvOf(id)]} finished: all ${lvl.n} done.</b>` : `${label(id)}: ${v === 1 ? 'got it' : 'marked to redo'}.`, undo);
   if (i < L.length - 1) location.hash = url(L[i + 1]); else if (inSes) location.hash = '#/done'; else location.hash = `#/pack/${packOf(id)}`;
 }
 function sesDone() {
   if (!ses) { location.hash = '#/'; return; } header(''); const t = tally(ses.ids), a = ses.ids.filter(i => stat(i) === 2);
-  main.className = 'page'; main.innerHTML = `<section class="wrap nar"><h1>Session finished</h1><p class="lead">${many(t.ok, 'question')} right, ${t.re} to redo${t.n - t.ok - t.re ? `, ${t.n - t.ok - t.re} skipped` : ''}.</p>${a.length ? `<p>These will come back in mixed practice from tomorrow. Read the topic guide for any that surprised you.</p><ul class="res">${a.map(i => `<li class="lv${lvOf(i)}"><a href="#/q/${i}">${label(i)}</a><span>${topic(packOf(i))[1]}, set ${setNo(packOf(i))}</span></li>`).join('')}</ul>` : ''}<div class="acts"><button class="btn" data-do="quick">Practise 10 more</button><a class="btn alt" href="#/">Home</a></div></section>`;
+  main.className = 'page'; main.innerHTML = `<section class="wrap nar"><h1>Session finished</h1><div class="sqs" aria-hidden="true">${ses.ids.map(i => `<i class="lv${lvOf(i)}${cls(i)}"></i>`).join('')}</div><p class="lead">${many(t.ok, 'question')} right, ${t.re} to redo${t.n - t.ok - t.re ? `, ${t.n - t.ok - t.re} skipped` : ''}.</p>${a.length ? `<p>These will come back in mixed practice from tomorrow. Read the topic guide for any that surprised you.</p><ul class="res">${a.map(i => `<li class="lv${lvOf(i)}"><a href="#/q/${i}">${label(i)}</a><span>${topic(packOf(i))[1]}, set ${setNo(packOf(i))}</span></li>`).join('')}</ul>` : ''}<div class="acts"><button class="btn" data-do="quick">Practise 10 more</button><a class="btn alt" href="#/">Home</a></div></section>`; pop($$('.sqs i'), 60, 1500);
 }
 
 /* ---------- mixed practice */
@@ -241,9 +286,9 @@ const ACT = {
   export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'optimisation-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); },
   import() { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.hidden = true; document.body.append(f); f.onchange = async () => { f.remove(); try { const o = JSON.parse(await f.files[0].text()); if (!o || typeof o.m !== 'object') throw 0; const newest = x => Math.max(0, ...Object.values(x).map(v => +v[1] || 0)); if (/^(S2-)?T[1-8]-[EMXHVU]\d\d$/.test(o.last) && (!S.last || newest(o.m) > newest(S.m))) S.last = o.last; let n = 0; for (const [i, v] of Object.entries(o.m)) if (/^(S2-)?T\d-[A-Z]\d\d$/.test(i) && Array.isArray(v) && (v[0] === 1 || v[0] === 2) && (!S.m[i] || S.m[i][1] < +v[1])) { S.m[i] = [v[0], +v[1] || 0]; n++; } for (const [i, v] of Object.entries(o.marks || {})) if (/^M\d-Q\d$/.test(i) && S.marks[i] === undefined) S.marks[i] = Math.max(0, Math.min(20, +v || 0)); if (!S.exam && /^\d{4}-\d\d-\d\d$/.test(o.exam)) S.exam = o.exam; save(); route(); toast(`Progress loaded: ${many(n, 'question')} updated.`); } catch (e) { toast('That file is not a progress file from this site. Choose optimisation-progress.json.'); } }; f.click(); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) { ACT[b.dataset.do](b); return; } const t = e.target.closest('[data-to]'); if (t) { const h = document.getElementById(t.dataset.to); h && h.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); return; }
+document.addEventListener('click', e => { const same = e.target.closest('.bar a'); if (same && same.getAttribute('href') === location.hash) { e.preventDefault(); scrollTo({ top: topOf(location.hash), behavior: calm() ? 'auto' : 'smooth' }); return; } const pk = e.target.closest('.tr .pk'); if (pk) flip = { r: $('.fig svg', pk.closest('.tr')).getBoundingClientRect(), t: Date.now() }; const b = e.target.closest('[data-do]'); if (b) { ACT[b.dataset.do](b); return; } const t = e.target.closest('[data-to]'); if (t) { const h = document.getElementById(t.dataset.to); h && h.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); return; }
   const m = e.target.closest('[data-method]'); if (m && field) { $$('[data-method]').forEach(x => x.setAttribute('aria-pressed', x === m)); field.method(m.dataset.method); } });
-document.addEventListener('change', e => { if (e.target.id === 'fn' && field) field.surface(e.target.value); if (e.target.id === 'exam') { S.exam = e.target.value; save(); $('#plan').textContent = plan(); } });
+document.addEventListener('change', e => { if (e.target.id === 'fn' && field) field.surface(e.target.value); if (e.target.id === 'exam' && (!e.target.value || /^20\d\d-/.test(e.target.value))) { const was = daysLeft(); S.exam = e.target.value; save(); $('#plan').innerHTML = plan(); badge(); const n = $('#days'), d = daysLeft(); if (n) roll(n, was > 0 ? was : 0, d, 800); } });
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const c = e.target.closest && e.target.closest('.grid .c');
   if (c && /^Arrow/.test(e.key)) { const r = $$('.c', c.closest('.cells')), i = r.indexOf(c); let to; if (e.key === 'ArrowRight') to = r[i + 1]; else if (e.key === 'ArrowLeft') to = r[i - 1]; else { const R = $$('.row', c.closest('.grid')), y = R.indexOf(c.closest('.row')) + (e.key === 'ArrowDown' ? 1 : -1), z = R[y] && $$('.c', R[y]); to = z && z[Math.min(i, z.length - 1)]; } if (to) { c.tabIndex = -1; to.tabIndex = 0; to.focus(); } e.preventDefault(); return; }
@@ -258,16 +303,19 @@ let rw; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(() 
 let token = 0; const seen = [], pos = {}; if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 async function draw(h) {
   const [r, a, b] = h.replace(/^#\/?/, '').split('/'); killField(); clearInterval(tick); if (dlg.open) dlg.close(); const known = a && D.index.counts[a];
-  if (!r || r === 'topics') home(); else if (['pack', 'guide', 'list'].includes(r) && known) await pack(a, r === 'pack' ? 'grid' : r, b); else if ((r === 'q' || r === 's') && /^(S2-)?T[1-8]-[EMXHVU]\d\d$/.test(a || '')) await question(a, r === 's');
+  if (!r || r === 'topics' || r === 'exam') home(); else if (['pack', 'guide', 'list'].includes(r) && known) await pack(a, r === 'pack' ? 'grid' : r, b); else if ((r === 'q' || r === 's') && /^(S2-)?T[1-8]-[EMXHVU]\d\d$/.test(a || '')) await question(a, r === 's');
   else if (r === 'mix') mix(); else if (r === 'done') sesDone(); else if (r === 'mocks') mocks(); else if (r === 'mock' && /^[1-4]$/.test(a || '')) await mock(a); else if (r === 'about') about(); else lost();
   const one = main.classList.contains('one'); document.title = (one ? `${label(a)}, ` : $('h1', main) ? $('h1', main).textContent.trim() + ', ' : '').replace(/^Optimisation, one.*$/, '') + 'Optimisation revision';
 }
 async function route() {
   const me = ++token, h = location.hash, was = seen[seen.length - 1], back = seen.length > 1 && seen[seen.length - 2] === h; if (was !== h) back ? seen.pop() : seen.push(h);
-  const go = async () => { try { await draw(h); } catch (e) { console.error(e); if (me === token) { header(''); main.className = 'page'; main.innerHTML = '<section class="wrap nar"><h1>The questions did not load</h1><p class="lead">Check that the data folder is next to index.html, then reload the page.</p></section>'; } } if (me !== token) return; const y = back ? pos[h] || 0 : /^#\/topics/.test(h) ? $('#topics').offsetTop - 70 : 0; scrollTo(0, y); if (was !== undefined && was !== h) main.focus({ preventScroll: true }); };
+  const go = async () => { try { await draw(h); } catch (e) { console.error(e); if (me === token) { header(''); main.className = 'page'; main.innerHTML = '<section class="wrap nar"><h1>The questions did not load</h1><p class="lead">Check that the data folder is next to index.html, then reload the page.</p></section>'; } } if (me !== token) return; const y = back ? pos[h] || 0 : topOf(h); scrollTo(0, y); if (was !== undefined && was !== h) main.focus({ preventScroll: true }); };
   await go(); if (me === token && was !== undefined && !calm()) main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
 }
 addEventListener('scroll', () => { pos[location.hash] = scrollY; }, { passive: true });
 addEventListener('hashchange', route);
+let today = +day0(Date.now()); // a tab left open overnight must not show yesterday's countdown
+const newDay = () => { const t = +day0(Date.now()); if (t === today || document.hidden) return; today = t; badge(); const p = $('#plan'); if (p) p.innerHTML = plan(); };
+addEventListener('focus', newDay); document.addEventListener('visibilitychange', newDay); setInterval(newDay, 60000);
 load('index').then(() => { document.fonts && document.fonts.ready.then(() => wide(main)); if (!window.katex) toast('The formulas need an internet connection. Connect and reload the page.'); route(); });
 })();
