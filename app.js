@@ -22,13 +22,34 @@ const label = id => id[0] === 'M' ? `Mock paper ${id[1]}, question ${id.slice(-1
 const where = k => `Set ${setNo(k)}, topic ${k.slice(4)}`;
 
 /* ---------- saved progress. Every key starts with optq: because other sites can share this storage */
-const KEY = 'optq:v1'; let S = { m: {}, last: '', exam: '', marks: {}, mock: {} };
-try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: the site still works for this visit */ }
-const reread = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) S = Object.assign({ m: {}, last: '', exam: '', marks: {}, mock: {} }, o); } catch (e) { /* keep what is in memory */ } };
-addEventListener('storage', e => { if (e.key === KEY) reread(); }); addEventListener('focus', reread); // another tab may have saved marks
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Your browser is blocking storage, so progress will not be kept.'); } };
+const KEY = 'optq:v1', blank = () => ({ m: {}, last: '', exam: '', marks: {}, mock: {}, at: {} }); let S = blank();
+// m[id] = [state, when marked, when edited]. State 0 is a mark that was undone: it stays, so the other computer hears about it. at[...] holds edit times of everything else.
+const flat = s => { const o = { exam: s.exam || '', last: s.last || '' }; for (const p of ['marks', 'mock']) for (const k in s[p]) o[p + '.' + k] = JSON.stringify(s[p][k]); return o; };
+let prev = flat(S);
+const reread = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S = Object.assign(blank(), o); prev = flat(S); } } catch (e) { /* storage blocked: the site still works for this visit */ } };
+reread(); addEventListener('storage', e => { if (e.key === KEY) reread(); }); addEventListener('focus', reread); // another tab may have saved marks
+const put = () => { prev = flat(S); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Your browser is blocking storage, so progress will not be kept.'); } };
+const save = () => { const f = flat(S); for (const k of new Set([...Object.keys(f), ...Object.keys(prev)])) if (f[k] !== prev[k]) S.at[k] = Date.now(); put(); later(); };
+const QID = /^(S2-)?T[1-8]-[EMXHVU]\d\d$/, int = v => Math.max(0, Math.floor(+v) || 0);
+function clean(o) { // progress that came from outside: keep only what has the right shape
+  const r = blank(), a = o && o.at || {}; if (!o || typeof o !== 'object') return r;
+  for (const [i, v] of Object.entries(o.m || {})) if (QID.test(i) && Array.isArray(v) && [0, 1, 2].includes(v[0])) r.m[i] = v[2] ? [v[0], int(v[1]), int(v[2])] : [v[0], int(v[1])];
+  if (QID.test(o.last)) r.last = o.last; if (/^20\d\d-\d\d-\d\d$/.test(o.exam)) r.exam = o.exam;
+  for (const [k, v] of Object.entries(o.marks || {})) if (/^M[1-4]-Q[1-4]$/.test(k) && Number.isFinite(+v)) r.marks[k] = Math.min(20, int(v));
+  for (const [k, v] of Object.entries(o.mock || {})) if (/^[1-4]$/.test(k) && v) r.mock[k] = { end: int(v.end), open: !!v.open };
+  for (const [k, v] of Object.entries(a)) if (/^(exam|last|marks\.M[1-4]-Q[1-4]|mock\.[1-4])$/.test(k)) r.at[k] = int(v); return r;
+}
+function merge(a, b) { // the newest edit of each single thing wins, whichever computer it was made on; the order of a and b never matters
+  const r = blank(), when = v => v[2] || v[1], big = (x, y) => String(x) >= String(y) ? x : y;
+  for (const i of new Set([...Object.keys(a.m), ...Object.keys(b.m)])) { const x = a.m[i], y = b.m[i]; r.m[i] = !x ? y : !y ? x : when(x) !== when(y) ? (when(x) > when(y) ? x : y) : big(x, y); }
+  const f = flat(a), g = flat(b); for (const k of new Set([...Object.keys(f), ...Object.keys(g), ...Object.keys(a.at), ...Object.keys(b.at)])) {
+    const t = a.at[k] || 0, u = b.at[k] || 0, x = f[k] || '', y = g[k] || '', v = t !== u ? (t > u ? x : y) : big(x, y); if (t || u) r.at[k] = Math.max(t, u); if (!v) continue;
+    const [p, q] = k.split('.'); if (q) r[p][q] = JSON.parse(v); else r[p] = v; }
+  return r;
+}
+const same = (a, b) => { const c = o => JSON.stringify([Object.entries(o.m).sort(), Object.entries(o.at).sort(), Object.entries(flat(o)).sort()]); a = clean(a); b = clean(b); return c(a) === c(b); };
 try { // marks made in the older Set 2 pages, if this browser shares them
-  for (let i = 0; i < localStorage.length; i++) { const m = /^opt2:[^:]*:(S2-T\d-[A-Z]\d\d)$/.exec(localStorage.key(i)); if (m && !S.m[m[1]]) { const v = localStorage.getItem(localStorage.key(i)); if (v === 'ok' || v === 'redo') S.m[m[1]] = [v === 'ok' ? 1 : 2, Date.now()]; } }
+  for (let i = 0; i < localStorage.length; i++) { const m = /^opt2:[^:]*:(S2-T\d-[A-Z]\d\d)$/.exec(localStorage.key(i)); if (m && !S.m[m[1]]) { const v = localStorage.getItem(localStorage.key(i)); if (v === 'ok' || v === 'redo') S.m[m[1]] = [v === 'ok' ? 1 : 2, Date.now(), 1]; } }
 } catch (e) { /* none */ }
 const stat = id => S.m[id] ? S.m[id][0] : 0;
 const tally = ids => { let ok = 0, re = 0; for (const i of ids) { const s = stat(i); if (s === 1) ok++; else if (s === 2) re++; } return { ok, re, n: ids.length }; };
@@ -65,7 +86,7 @@ const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${na
 function header(on) {
   top.className = 'bar'; top.innerHTML = `<a class="logo" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-28 16 16)"><ellipse class="a" cx="16" cy="16" rx="14" ry="9.6"/><ellipse class="b" cx="16" cy="16" rx="8.2" ry="5.4"/></g><circle cx="16" cy="16" r="2.4"/></svg><span>Optimisation</span></a>
   <nav aria-label="Main"><a href="#/topics"${on === 'topics' ? ' aria-current="page"' : ''}>Topics</a><a href="#/mix"${on === 'mix' ? ' aria-current="page"' : ''}>Mixed practice</a><a href="#/mocks"${on === 'mocks' ? ' aria-current="page"' : ''}>Mock papers</a></nav>
-  <div class="tools"><a class="cd" id="cd" href="#/exam"></a><button class="ib" data-do="search" aria-label="Search questions" title="Search (/)">${ico('search')}</button><button class="ib" data-do="theme" aria-label="Switch between light and dark" title="Light or dark">${ico('sun')}</button></div>`; badge();
+  <div class="tools"><button class="cd" id="sy" data-do="connect" hidden>Reconnect sync</button><a class="cd" id="cd" href="#/exam"></a><button class="ib" data-do="search" aria-label="Search questions" title="Search (/)">${ico('search')}</button><button class="ib" data-do="theme" aria-label="Switch between light and dark" title="Light or dark">${ico('sun')}</button></div>`; badge(); sayState();
 }
 const topOf = h => /^#\/topics/.test(h) ? $('#topics').offsetTop - 70 : /^#\/exam/.test(h) ? $('#when').offsetTop - 60 : 0;
 function badge() { const d = daysLeft(), e = $('#cd'); if (e) { e.hidden = d === null || d < 0; e.innerHTML = d === 0 ? '<b>Exam today</b>' : `<b>${num(d || 0)}</b> day${d === 1 ? '' : 's'} left`; } }
@@ -119,19 +140,21 @@ function levelBars() { const ids = allIds(); return `<ul class="lbars">${[...LV]
 function topicRows() {
   return `<div class="topics">${D.index.topics.map(([t, n, d, f]) => `<div class="tr" data-t="${t}"><div class="fig">${f}</div><div class="tn"><h3>${n}</h3><p>${d}</p></div>${['S1', 'S2'].map(s => { const k = `${s}-${t}`, a = tally(idsOf(k)); return `<a class="pk" href="#/pack/${k}" aria-label="${n}, set ${s[1]}: ${a.ok} of ${a.n} done"><span><b>Set ${s[1]}</b><em>${a.ok} of ${a.n}</em></span>${mini(k)}</a>`; }).join('')}</div>`).join('')}</div>`;
 }
+const cta = () => { const go = S.last || 'T1-E01', n = S.last ? nextFrom(go) : go; return `<a class="btn" id="cta" href="#/q/${n}">${S.last ? `Continue: topic ${packOf(n).slice(4)}, ${label(n).toLowerCase()}` : 'Start with question 1'}</a>`; };
+const doneBox = () => { const re = redo().length, [h, p] = progressText(); return `<h2>${h}</h2><p>${p}${re ? ` <button class="ln" data-do="redo">Redo ${re > 20 ? 'the oldest 20' : re === 1 ? 'it' : `these ${re}`}</button>` : ''}</p>${levelBars()}`; };
 function home() {
-  header(''); packSeen = ''; const fresh = !S.last, go = S.last || 'T1-E01', re = redo().length, [h, p] = progressText();
+  header(''); packSeen = '';
   main.className = 'home'; main.innerHTML = `
   <section class="hero"><div class="field" id="field"></div>
     <div class="ht"><h1>Optimisation, one question at a time</h1><p>${num(allIds().length)} questions on eight topics, from easy to very hard, each with a full solution.</p>
-      <div class="acts"><a class="btn" href="#/q/${fresh ? go : nextFrom(go)}">${fresh ? 'Start with question 1' : `Continue: topic ${packOf(nextFrom(go)).slice(4)}, ${label(nextFrom(go)).toLowerCase()}`}</a><button class="btn alt" data-do="quick">Practise 10 mixed</button></div></div>
+      <div class="acts">${cta()}<button class="btn alt" data-do="quick">Practise 10 mixed</button></div></div>
     <div class="play"><p id="read" aria-live="polite"></p><div class="pc">${seg('method', Object.entries(Field.M), 'grad')}<select id="fn" aria-label="Function">${Object.entries(Field.F).map(([a, b]) => `<option value="${a}">${b.name}</option>`).join('')}</select></div></div>
   </section>
-  <section class="wrap prog" id="when"><div class="when"><div id="plan">${plan()}</div><label class="exam">Exam date <input type="date" id="exam" value="${esc(S.exam)}"></label></div><div class="done"><h2>${h}</h2><p>${p}${re ? ` <button class="ln" data-do="redo">Redo ${re > 20 ? 'the oldest 20' : re === 1 ? 'it' : `these ${re}`}</button>` : ''}</p>${levelBars()}</div></section>
+  <section class="wrap prog" id="when"><div class="when"><div id="plan">${plan()}</div><label class="exam">Exam date <input type="date" id="exam" value="${esc(S.exam)}"></label></div><div class="done">${doneBox()}</div></section>
   <section class="wrap" id="topics"><div class="sh"><h2>Topics</h2>${legend}</div><p class="lead">Do Set 1 of a topic first. Come back to Set 2 a few days later, without notes: its questions are all new.</p>${topicRows()}</section>
   <section class="wrap two"><div><h2>Mixed practice</h2><p>In the exam nobody tells you which topic a question belongs to. Mixed sessions jump between topics and bring back what you marked Redo.</p><a class="btn alt" href="#/mix">Choose topics and levels</a></div>
     <div><h2>Mock papers</h2><p>Four papers of four questions, 20 marks each, with a clock and a place to enter your marks. Keep them for the end.</p><a class="btn alt" href="#/mocks">See the mock papers</a></div></section>
-  <section class="wrap move"><div><h2>Using two computers</h2><p>Progress is kept in the browser you are using. Save it to a file on one computer and load that file on the other. Loading adds to what is there and keeps your newest mark for each question.</p></div><div class="acts"><button class="btn alt" data-do="export">Save progress</button><button class="btn alt" data-do="import">Load progress</button></div></section>${foot(1)}`;
+  <section class="wrap move" id="sync"></section>${foot()}`; sayState();
   const el = $('#field'); field = Field(el, { onresult(st, r, fn) {
     const a = r[st.m], NM = { grad: 'the gradient method', newton: 'Newton', bfgs: 'BFGS' }, up = t => t[0].toUpperCase() + t.slice(1);
     const at = q => '(' + q.end.map(v => Math.abs(v) < 5e-4 ? '0' : v.toFixed(2).replace(/\.?0+$/, '').replace('-', '−')).join(', ') + ')', o = Object.keys(NM).filter(m => m !== st.m), same = o.every(m => at(r[m]) === at(a));
@@ -144,7 +167,7 @@ function home() {
 const nextFrom = id => { // the question itself, else the next open one in its pack, else the next unfinished pack
   const k = packOf(id), L = idsOf(k), open = i => stat(i) !== 1; if (!stat(id)) return id; const n = L.slice(L.indexOf(id) + 1).find(x => !stat(x)) || L.find(x => !stat(x)) || L.find(open); if (n) return n;
   const P = Object.keys(D.index.counts).sort(), c = P.indexOf(k), q = [...P.slice(c + 1), ...P.slice(0, c)].find(p => idsOf(p).some(open)); return q ? nextIn(q) : L[0]; };
-const foot = home => `<footer class="wrap"><p>Unofficial revision material, not affiliated with Imperial College London. <a href="#/about">About these questions</a></p>${home ? '' : '<p><button class="ln" data-do="export">Save progress</button> <button class="ln" data-do="import">Load progress</button></p>'}</footer>`;
+const foot = () => `<footer class="wrap"><p>Unofficial revision material, not affiliated with Imperial College London. <a href="#/about">About these questions</a></p></footer>`;
 
 /* ---------- pack */
 let packSeen = '';
@@ -202,7 +225,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || doc
 let justMarked = '';
 function mark(v) {
   const { id, L, i, url, inSes } = Q, old = S.m[id]; if (Q.shown < Q.q[4].length) return;
-  S.m[id] = [v, Date.now()]; save(); justMarked = id; const lvl = inSes ? null : tally(L.filter(x => lvOf(x) === lvOf(id))), full = lvl && v === 1 && lvl.ok === lvl.n && !(old && old[0] === 1); const here = location.hash, undo = () => { if (old) S.m[id] = old; else delete S.m[id]; save(); if (location.hash === here) route(); else location.hash = here; };
+  S.m[id] = [v, Date.now()]; save(); justMarked = id; const lvl = inSes ? null : tally(L.filter(x => lvOf(x) === lvOf(id))), full = lvl && v === 1 && lvl.ok === lvl.n && !(old && old[0] === 1); const here = location.hash, undo = () => { S.m[id] = old ? [old[0], old[1], Date.now()] : [0, 0, Date.now()]; save(); if (location.hash === here) route(); else location.hash = here; };
   toast(full ? `<b>${LN[lvOf(id)]} finished: all ${lvl.n} done.</b>` : `${label(id)}: ${v === 1 ? 'got it' : 'marked to redo'}.`, undo);
   if (i < L.length - 1) location.hash = url(L[i + 1]); else if (inSes) location.hash = '#/done'; else location.hash = `#/pack/${packOf(id)}`;
 }
@@ -222,7 +245,7 @@ function mixIds({ T, L, Z, n }) { // due redos first (at least 20 hours old), th
   return out;
 }
 let mx = { T: null, L: ['E', 'M', 'X'], Z: ['S1', 'S2'], n: 10 };
-const begun = () => { const s = new Set(Object.keys(S.m).filter(i => i[0] !== 'M').map(i => packOf(i).slice(3))); return s.size > 1 ? [...s] : D.index.topics.map(t => t[0]); };
+const begun = () => { const s = new Set(Object.keys(S.m).filter(i => i[0] !== 'M' && stat(i)).map(i => packOf(i).slice(3))); return s.size > 1 ? [...s] : D.index.topics.map(t => t[0]); };
 function mix() {
   header('mix'); mx.T = mx.T || begun(); main.className = 'page';
   const chips = (name, o, on) => `<fieldset><legend>${name[1]}</legend><div class="chips">${o.map(([v, t, c]) => `<label class="chip${c ? ' lv' + v : ''}"><input type="checkbox" data-g="${name[0]}" value="${v}"${on.includes(v) ? ' checked' : ''}><span>${c ? '<i class="k ok"></i>' : ''}${t}</span></label>`).join('')}</div></fieldset>`;
@@ -260,7 +283,7 @@ function about() {
   header(''); const [c, t, u] = D.index.trust; main.className = 'page'; main.innerHTML = `<section class="wrap nar paper prose"><h1>About these questions</h1>
   <h2>How far to trust the answers</h2><p>In Set 2, a program recomputed <strong>at least one key result</strong> (a minimiser, multiplier, iterate or optimal value) for ${num(c)} of the ${num(t)} questions. The other numbers, the proofs and the explanations in those solutions were not checked by a program, and the remaining ${u} questions, mainly proofs, have no program check at all.</p><p>In Set 1, the routine questions were produced by a script that computes each answer exactly. Its hand-written solutions were not all worked through a second time.</p><p>Some mistakes may therefore remain. If something disagrees with your lecture notes, trust the notes and ask.</p>
   <h2>Keyboard</h2><p>On a question: <kbd>Space</kbd> shows the next part of the solution, <kbd>H</kbd> the hint, <kbd>1</kbd> marks Got it, <kbd>2</kbd> marks Redo, the arrow keys move between questions, <kbd>G</kbd> opens the grid. <kbd>/</kbd> searches from any page.</p>
-  <h2>Your progress</h2><p>It is kept in this browser only. To move it to another computer, press <em>Save progress</em> at the bottom of the home page there, copy the file across, and press <em>Load progress</em> here.</p><h2>How the questions are built</h2>${D.index.about.replace(/<h1[^>]*>.*?<\/h1>/, '')}</section>${foot()}`; tex(main);
+  <h2>Your progress</h2><p>It is kept in this browser. If you <button class="ln" data-do="connect">connect your GitHub account</button>, it also goes into a hidden note (a secret gist) there, and every computer you connect stays up to date by itself. The note holds your marks, exam date and mock results, and nothing else. For a separate backup you can <button class="ln" data-do="export">save a file</button> or <button class="ln" data-do="import">load one</button>.</p><h2>How the questions are built</h2>${D.index.about.replace(/<h1[^>]*>.*?<\/h1>/, '')}</section>${foot()}`; tex(main);
 }
 const lost = () => { header(''); main.className = 'page'; main.innerHTML = '<section class="wrap nar"><h1>There is no page at this address</h1><p class="lead">The link may be from an older version.</p><a class="btn" href="#/">Go to the topics</a></section>'; };
 function openDlg(h, c) { dlg.className = c; dlg.innerHTML = h; dlg.showModal(); }
@@ -283,8 +306,9 @@ const ACT = {
   hint() { const e = $('.hint'); e.hidden = false; tex(e); dock(); }, show: () => reveal(false), all: () => reveal(true), ok: () => mark(1), re: () => mark(2),
   which(b) { const k = packOf(Q.id); b.outerHTML = `<span>${topic(k)[1]}, set ${setNo(k)}</span>`; },
   grid() { const k = packOf(Q.id); openDlg(`<div class="dh"><div><h2>${topic(k)[1]}</h2><p>${where(k)}</p></div><button class="ib" data-close aria-label="Close">${ico('x')}</button></div>${grid(k, Q.id)}${legend}`, 'gd'); const c = $('.cur', dlg); c && c.focus(); },
+  connect, syncnow() { sync(true); }, unsync() { SY.set(null); state = ''; sayState(); toast('Syncing is off on this computer. Your progress is still here.'); },
   export() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'optimisation-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); },
-  import() { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.hidden = true; document.body.append(f); f.onchange = async () => { f.remove(); try { const o = JSON.parse(await f.files[0].text()); if (!o || typeof o.m !== 'object') throw 0; const newest = x => Math.max(0, ...Object.values(x).map(v => +v[1] || 0)); if (/^(S2-)?T[1-8]-[EMXHVU]\d\d$/.test(o.last) && (!S.last || newest(o.m) > newest(S.m))) S.last = o.last; let n = 0; for (const [i, v] of Object.entries(o.m)) if (/^(S2-)?T\d-[A-Z]\d\d$/.test(i) && Array.isArray(v) && (v[0] === 1 || v[0] === 2) && (!S.m[i] || S.m[i][1] < +v[1])) { S.m[i] = [v[0], +v[1] || 0]; n++; } for (const [i, v] of Object.entries(o.marks || {})) if (/^M\d-Q\d$/.test(i) && S.marks[i] === undefined) S.marks[i] = Math.max(0, Math.min(20, +v || 0)); if (!S.exam && /^\d{4}-\d\d-\d\d$/.test(o.exam)) S.exam = o.exam; save(); route(); toast(`Progress loaded: ${many(n, 'question')} updated.`); } catch (e) { toast('That file is not a progress file from this site. Choose optimisation-progress.json.'); } }; f.click(); }
+  import() { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.hidden = true; document.body.append(f); f.onchange = async () => { f.remove(); try { const o = JSON.parse(await f.files[0].text()); if (!o || typeof o.m !== 'object') throw 0; S = merge(S, clean(o)); const n = Object.keys(S.m).filter(i => stat(i)).length; put(); later(); route(); toast(`Progress loaded. ${many(n, 'question')} marked in total.`); } catch (e) { toast('That file is not a progress file from this site. Choose optimisation-progress.json.'); } }; f.click(); }
 };
 document.addEventListener('click', e => { const same = e.target.closest('.bar a'); if (same && same.getAttribute('href') === location.hash) { e.preventDefault(); scrollTo({ top: topOf(location.hash), behavior: calm() ? 'auto' : 'smooth' }); return; } const pk = e.target.closest('.tr .pk'); if (pk) flip = { r: $('.fig svg', pk.closest('.tr')).getBoundingClientRect(), t: Date.now() }; const b = e.target.closest('[data-do]'); if (b) { ACT[b.dataset.do](b); return; } const t = e.target.closest('[data-to]'); if (t) { const h = document.getElementById(t.dataset.to); h && h.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); return; }
   const m = e.target.closest('[data-method]'); if (m && field) { $$('[data-method]').forEach(x => x.setAttribute('aria-pressed', x === m)); field.method(m.dataset.method); } });
@@ -298,6 +322,61 @@ document.addEventListener('keydown', e => {
   else if (k === 'h' && $('.hint') && $('.hint').hidden) ACT.hint(); else if (k === '1') mark(1); else if (k === '2') mark(2); else if (k === 'arrowright') go(1); else if (k === 'arrowleft') go(-1); else if (k === 'g' && !Q.inSes) ACT.grid(); else if (k === 'escape') location.hash = $('.qbar .ib').getAttribute('href');
 });
 let rw; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(() => wide(main), 200); });
+
+/* ---------- sync: a secret gist in the user's own GitHub account holds one copy, and every connected browser merges with it.
+   The key sits under its own storage name, so it is never part of the progress, the gist or a backup file */
+const SY = { get() { try { return JSON.parse(localStorage.getItem('optq:sync') || 'null'); } catch (e) { return null; } }, set(o) { try { o ? localStorage.setItem('optq:sync', JSON.stringify(o)) : localStorage.removeItem('optq:sync'); } catch (e) { /* storage blocked */ } } };
+const NOTE = 'optimisation-revision-progress.json', NEWKEY = 'https://github.com/settings/tokens/new?scopes=gist&description=Optimisation%20revision';
+let state = '', busy = null, again = false, timer = 0, last = 0, hold = 0;
+async function gh(t, path, method = 'GET', body) {
+  const c = new AbortController(), k = setTimeout(() => c.abort(), 20000); let r;
+  try { r = await fetch('https://api.github.com/' + path, { method, cache: 'no-store', signal: c.signal, headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) }); if (r.ok) return await r.json(); } catch (e) { throw Error('offline'); } finally { clearTimeout(k); }
+  if (r.status === 401) throw Error('key'); if (r.status === 429 || r.headers.get('retry-after') || r.headers.get('x-ratelimit-remaining') === '0') { hold = Date.now() + 1000 * Math.max(60, +r.headers.get('retry-after') || 0); throw Error('busy'); }
+  throw Error(r.status === 404 ? 'gone' : r.status === 403 ? 'scope' : 'busy');
+}
+async function findNotes(t) { const L = []; for (let p = 1; p < 11; p++) { const g = await gh(t, `gists?per_page=100&page=${p}`); L.push(...g.filter(x => x.files && x.files[NOTE])); if (g.length < 100) break; } return L.sort((a, b) => a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id < b.id ? -1 : 1).map(x => x.id); }
+async function readNote(t, id) { const f = (await gh(t, 'gists/' + id)).files[NOTE]; if (!f) throw Error('gone'); if (f.truncated) throw Error('busy'); try { return clean(JSON.parse(f.content)); } catch (e) { return blank(); } }
+const files = () => ({ files: { [NOTE]: { content: JSON.stringify(clean(S)) } } });
+async function exchange(c) { // read, merge, write back only if the note is missing something
+  if (!c.id) { // first contact, or the note was deleted. Two notes can exist if both computers connected at the same moment: use the older, take in the other
+    const ids = await findNotes(c.t); if (ids.length) { for (const x of ids.slice(1)) take(await readNote(c.t, x)); c.id = ids[0]; } }
+  if (!c.id) { reread(); const g = await gh(c.t, 'gists', 'POST', { description: 'Optimisation revision progress', public: false, ...files() }); c.id = g.id; const [first] = await findNotes(c.t); if (!first || first === g.id) return { made: true }; c.id = first; }
+  const there = await readNote(c.t, c.id); take(there); if (!same(S, there)) await gh(c.t, 'gists/' + c.id, 'PATCH', files()); return { found: Object.values(there.m).filter(v => v[0]).length };
+}
+function take(o) { reread(); const n = merge(S, o); if (same(n, S)) return; S = Object.assign(n, {}); put(); refresh(); }
+function sync(loud) {
+  const c = SY.get(); if (!c || !c.t) return Promise.resolve(); if (busy) { again = true; return busy; } if (Date.now() < hold && !loud) { later(); return Promise.resolve(); }
+  clearTimeout(timer); timer = 0; state = 'busy'; sayState(); const id = c.id;
+  busy = exchange(c).catch(e => { if (e.message === 'gone' && id) { delete c.id; return exchange(c); } throw e; }).then(() => { const n = SY.get(); if (n && n.t === c.t) SY.set({ t: c.t, id: c.id, at: Date.now() }); state = 'ok'; }, e => { state = ['key', 'offline', 'scope'].includes(e.message) ? e.message : e.message === 'gone' ? 'scope' : 'wait'; })
+    .then(() => { busy = null; last = Date.now(); if (!SY.get()) state = ''; sayState(); if (again) { again = false; later(); } else if (state === 'wait') later(60000); }); return busy;
+}
+function later(ms) { if (!SY.get()) return; if (busy) { again = true; return; } clearTimeout(timer); timer = setTimeout(sync, ms || Math.max(2000, last + 10000 - Date.now(), hold - Date.now())); } // GitHub allows about 500 writes an hour
+const awake = () => { if (!document.hidden && Date.now() - last > 3000) sync(); };
+addEventListener('focus', awake); addEventListener('online', () => sync()); document.addEventListener('visibilitychange', () => { if (!document.hidden) awake(); else if (timer) sync(); }); setInterval(() => { if (!document.hidden && Date.now() - last > 55000) sync(); }, 30000);
+function sayState() {
+  const c = SY.get(), bad = c && (state === 'key' || state === 'scope'), b = $('#sy'), e = $('#sync'); if (b) b.hidden = !bad; if (!e) return;
+  const ago = c && c.at ? Math.floor((Date.now() - c.at) / 6e4) : -1, when = ago < 0 ? '' : ago < 1 ? 'Last synced just now.' : ago < 60 ? `Last synced ${many(ago, 'minute')} ago.` : `Last synced ${new Date(c.at).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
+  const t = !c ? ['Same progress on both computers', 'Connect this computer once and do the same on the other. After that your marks, exam date and mock results follow you by themselves.'] : bad ? ['Syncing has stopped', 'GitHub no longer accepts the key on this computer. Your marks are safe here and will sync when you reconnect.'] : state === 'offline' ? ['Waiting for the internet', `Your marks are safe here and will sync when you are back online. ${when}`] : state === 'wait' ? ['Waiting for GitHub', `Your marks are safe here. The site tries again in a minute. ${when}`] : ['This computer is synced', `Your progress follows you to every computer you connect. ${when}`];
+  const h = `<div><h2>${t[0]}</h2><p>${t[1]}</p></div><div class="acts">${!c || bad ? `<button class="btn alt" data-do="connect">${bad ? 'Reconnect' : 'Connect this computer'}</button>` : '<button class="btn alt" data-do="syncnow">Sync now</button>'}${c ? '<button class="ln" data-do="unsync">Turn off</button>' : ''}</div>`;
+  if (e._h !== h) { const f = e.contains(document.activeElement) && document.activeElement.dataset.do; e._h = h; e.innerHTML = h; const x = f && $(`[data-do="${f}"]`, e); if (x) x.focus(); }
+}
+setInterval(sayState, 30000);
+function connect() {
+  openDlg(`<div class="dh"><h2>Connect this computer</h2><button class="ib" data-close aria-label="Close">${ico('x')}</button></div><form class="cn"><p>Your progress will be kept in a hidden note in your own GitHub account. The site needs a key that can open notes and nothing else.</p>
+  <ol><li><a class="ln" href="${NEWKEY}" target="_blank" rel="noopener">Make a key on GitHub</a>. The right box is already ticked. Choose an expiry date after your exam, press <b>Generate token</b> at the bottom and copy the key.</li><li>Paste it here.</li></ol>
+  <input class="un" type="text" name="username" autocomplete="username" value="Optimisation sync key" tabindex="-1" aria-hidden="true" readonly><label for="gk">Key</label><div class="kr"><input id="gk" name="password" type="password" autocomplete="current-password" spellcheck="false" placeholder="ghp_…" required><button class="btn">Connect</button></div><p id="cm" role="status"></p>
+  <p class="sm">Do this once on each computer. The same key works on both, so if Zen offers to save it, say yes: with Zen's own sync on, it can fill it in on the other one. The key stays in this browser.</p></form>`, 'cd2');
+  const f = $('.cn', dlg), m = $('#cm'), b = $('button.btn', f); $('#gk').focus();
+  f.onsubmit = async e => { e.preventDefault(); const t = $('#gk').value.trim(); if (!t) return; if (!/^[\w-]{20,}$/.test(t)) { m.textContent = 'That does not look like a GitHub key. It starts with ghp_ and has no spaces.'; return; } b.disabled = true; m.textContent = 'Connecting…'; if (busy) await busy;
+    const c = { t }; try { const r = await exchange(c); SY.set({ t, id: c.id, at: Date.now() }); state = 'ok'; last = Date.now(); hold = 0; sayState(); dlg.close(); toast(r.made ? 'Connected. Nothing was saved online yet, so this computer’s progress is now there.' : `Connected. Found your saved progress: ${many(r.found, 'question')} marked.`); }
+    catch (x) { m.textContent = { key: 'GitHub did not accept that key. Copy the whole key and try again.', offline: 'GitHub could not be reached. Check your internet connection and try again.', busy: 'GitHub is busy. Try again in a minute.' }[x.message] || 'That key cannot open notes. Make a new one with the “gist” box ticked.'; if (!/^(key|offline|busy|scope|gone)$/.test(x.message)) console.error(x); } b.disabled = false; };
+}
+function refresh() { // progress arrived from the other computer. Pages where someone is working (a question, a mock) are left alone
+  badge(); const [r, a] = location.hash.replace(/^#\/?/, '').split('/');
+  if (main.classList.contains('home')) { const x = $('#exam'), t = document.createElement('div'); $('#cta').outerHTML = cta(); $('#plan').innerHTML = plan(); if (x !== document.activeElement) x.value = S.exam; $('.done').innerHTML = doneBox(); t.innerHTML = topicRows(); const N = $$('.pk', t); $$('#topics .pk').forEach((e, i) => { e.innerHTML = N[i].innerHTML; e.setAttribute('aria-label', N[i].getAttribute('aria-label')); }); }
+  else if (r === 'pack' && main.classList.contains('pack')) { const y = scrollY, f = document.activeElement, h = f && main.contains(f) && f.getAttribute('href'); pack(a); scrollTo(0, y); const e = h && $(`a[href="${h}"]`, main); if (e) e.focus({ preventScroll: true }); }
+  else if (r === 'mocks') { const y = scrollY; mocks(); scrollTo(0, y); }
+}
 
 /* ---------- routes */
 let token = 0; const seen = [], pos = {}; if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -317,5 +396,5 @@ addEventListener('hashchange', route);
 let today = +day0(Date.now()); // a tab left open overnight must not show yesterday's countdown
 const newDay = () => { const t = +day0(Date.now()); if (t === today || document.hidden) return; today = t; badge(); const p = $('#plan'); if (p) p.innerHTML = plan(); };
 addEventListener('focus', newDay); document.addEventListener('visibilitychange', newDay); setInterval(newDay, 60000);
-load('index').then(() => { document.fonts && document.fonts.ready.then(() => wide(main)); if (!window.katex) toast('The formulas need an internet connection. Connect and reload the page.'); route(); });
+load('index').then(() => { document.fonts && document.fonts.ready.then(() => wide(main)); if (!window.katex) toast('The formulas need an internet connection. Connect and reload the page.'); return route(); }).then(() => sync());
 })();
