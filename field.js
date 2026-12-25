@@ -86,10 +86,13 @@ window.Field = function (host, opt) {
   }
   const SC = 0.78;
   function camera() {
-    const a = W / Hh, wide = a > 1.15, d = wide ? 3.75 : Math.max(3.4, 3.1 / a), f = 1 / Math.tan(0.36), cy = Math.cos(yaw), sy = Math.sin(yaw), T = tilt, ct = Math.cos(T), s = Math.sin(T);
+    const a = W / Hh, wide = W > 760, f = 1 / Math.tan(0.36);
+    // beside the text: the surface spans about -1.02 to 1.4 units, so scale and shift it into the space right of the headline
+    const L = Math.max(24, W / 2 - 556) + 516, px = Math.min(Hh * f / 7.5, (W - 14 - L) / 2.42), d = wide ? Hh * f / 2 / px : Math.max(3.4, 3.1 / a), sh = 1.02 + (L - W / 2) / px;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), T = tilt, ct = Math.cos(T), s = Math.sin(T);
     // rotate about the vertical axis, then tilt towards the viewer
     const RY = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]), RX = new Float32Array([1, 0, 0, 0, 0, ct, s, 0, 0, -s, ct, 0, 0, 0, 0, 1]);
-    const TR = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, wide ? opt.shift || 0 : 0, wide ? -.22 * lift : -.2 * lift, -d, 1]), zn = .5, zf = 12;
+    const TR = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, wide ? sh : 0, wide ? -.22 * lift : -.2 * lift, -d, 1]), zn = .5, zf = 40;
     const PM = new Float32Array([f / a, 0, 0, 0, 0, f, 0, 0, 0, 0, (zf + zn) / (zn - zf), -1, 0, 0, 2 * zf * zn / (zn - zf), 0]);
     mat = mul(PM, mul(TR, mul(RX, RY)));
   }
