@@ -1,0 +1,4 @@
+// The surface on the home page: click it to choose a start, and three real methods race to the bottom.
+function Hero(el){const say=$('.fsay',el),M=$$('.meth button',el),num=n=>n.toLocaleString('en-GB');
+ const F=Field($('.field',el),{onresult(st,r,fn){const me=r[st.m],N={grad:'The gradient method',newton:'Newton’s method',bfgs:'BFGS'},o=Object.keys(N).filter(k=>k!==st.m);say.innerHTML=(me.ok?`<b>${N[st.m]} takes ${num(me.steps)} ${me.steps===1?'step':'steps'}</b> to reach (${me.end.map(v=>+v.toFixed(2)).join(', ')}).`:`<b>${N[st.m]}</b> is still going after ${num(me.steps)} steps.`)+' '+o.map(k=>`${{grad:'Gradient',newton:'Newton',bfgs:'BFGS'}[k]}: ${num(r[k].steps)}`).join('. ')+'. Click the surface to start somewhere else, or drag to turn it.'}});
+ if(!F){$('.fctl',el).remove();return}M.forEach(b=>b.onclick=()=>{press(b,M);F.method(b.dataset.m)});$('select',el).onchange=e=>F.surface(e.target.value);addEventListener('u-theme',()=>F.draw())}

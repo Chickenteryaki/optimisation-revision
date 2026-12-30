@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Equality constraints | Optimisation</title><meta name="description" content="Lessons and questions on equality constraints and lagrange multipliers, with worked solutions."><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/katex.min.css?v=03638cc3"><link rel="stylesheet" href="assets/app.css?v=03638cc3">
+<script src="data/topics.js?v=03638cc3"></script><script src="assets/app.js?v=03638cc3"></script><script src="assets/motion.js?v=03638cc3"></script><script src="assets/art.js?v=03638cc3"></script><script src="assets/scenes.js?v=03638cc3"></script><script src="assets/cheer.js?v=03638cc3"></script><script src="assets/sky.js?v=03638cc3"></script><script src="assets/objects.js?v=03638cc3"></script><script src="assets/katex.min.js?v=03638cc3" defer></script><script src="data/t05.js?v=03638cc3" defer></script><script src="data/l05.js?v=03638cc3" defer></script><script src="data/c05.js?v=03638cc3" defer></script><script src="assets/card.js?v=03638cc3" defer></script><script src="assets/learn.js?v=03638cc3" defer></script><script src="assets/flash.js?v=03638cc3" defer></script><script src="assets/topic.js?v=03638cc3" defer></script><script src="assets/guide.js?v=03638cc3" defer></script></head>
+<body data-t="5" data-g="5"><div class="sky" aria-hidden="true"><canvas></canvas></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:currentColor;stroke:none"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#d4513f;stroke:none"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#3b8fd0;stroke:none"/></marker></defs></svg><a class="skip" href="#main">Skip to content</a><header class="top"><a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-width="2" transform="rotate(-28 12 12)"><ellipse cx="12" cy="12" rx="10.4" ry="7" stroke="#e2674c"/><ellipse cx="12" cy="12" rx="6.4" ry="4" stroke="#e3a21b"/></g><circle cx="12" cy="12" r="1.9" fill="#3b7de0"/></svg><span>Optimisation</span></a><nav aria-label="Main"><a href="index.html">Topics</a><a href="mixed.html">Mixed practice</a><a href="exam.html">Mock papers</a><a href="facts.html">Key results</a><a href="search.html">Search</a></nav><div class="tools"><a class="stc" href="index.html" hidden><svg class="flame" data-s="off" viewBox="0 0 24 32" aria-hidden="true"><path class="o" d="M12 1C13 8 21 13 21 21.5 21 27.5 17 31 12 31S3 27.5 3 21.5C3 13 11 8 12 1z"/><path class="c" d="M12 14c.6 4 4.6 6.4 4.6 10.8 0 3.4-2 5.2-4.6 5.2s-4.6-1.8-4.6-5.2C7.4 20.4 11.4 18 12 14z"/></svg><b></b><span class="vh"></span></a><a class="cd" href="index.html" hidden></a><a class="syncchip" href="index.html#sync">Sync is off</a><button class="ib themebtn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div></header>
+<main id="main" class="wrap">
+<div class="head th"><div><a class="back" href="index.html">All topics</a><h1>Equality constraints and Lagrange multipliers</h1><p class="lead">Regular points, multipliers, the tangent space test and sensitivity</p></div><canvas class="tart" data-a="5" aria-hidden="true"></canvas></div>
+<div class="bar tabs seg" role="group" aria-label="View"><button data-v="learn" aria-pressed="false">Lessons</button><button data-v="grid" aria-pressed="true">Questions</button><button data-v="cards" aria-pressed="false">Flashcards</button><button data-v="list" aria-pressed="false">Full list</button><button data-v="guide" aria-pressed="false">Guide</button></div>
+<div class="v-grid"><div class="bar"><a class="btn start" href="#">Start question 1</a><a class="btn alt learnb" href="#learn" hidden></a><span class="tdone" style="color:var(--mut)"></span><span class="sp"></span><div class="seg sets" role="group" aria-label="Set"><button type="button" data-s="1" aria-pressed="true">Set 1</button><button type="button" data-s="2" aria-pressed="false">Set 2</button></div></div><div class="rows"></div><p class="legend"><span><i class="m1"></i>Got it</span><span><i class="m2"></i>Do again</span><span><i></i>Not done</span><span>Set 2 has all new questions. Try it a few days after set 1</span></p></div>
+<div class="v-one one" hidden><a class="back allq" href="t05.html">Equality constraints: all questions</a><div class="stagebox"></div></div>
+<div class="v-list list" hidden><div class="bar"><div class="seg fl" role="group" aria-label="Level"><button type="button" data-l="0" aria-pressed="true">All levels</button><button type="button" data-l="1" aria-pressed="false">Easy</button><button type="button" data-l="2" aria-pressed="false">Moderate</button><button type="button" data-l="3" aria-pressed="false">Exam standard</button><button type="button" data-l="4" aria-pressed="false">Hard</button><button type="button" data-l="5" aria-pressed="false">Very hard</button><button type="button" data-l="6" aria-pressed="false">Tutorial</button></div><div class="seg fs" role="group" aria-label="Show"><button type="button" data-s="all" aria-pressed="true">All</button><button type="button" data-s="todo" aria-pressed="false">Not done</button><button type="button" data-s="redo" aria-pressed="false">Do again</button></div><div class="seg f2" role="group" aria-label="Set"><button type="button" data-s="0" aria-pressed="true">Both sets</button><button type="button" data-s="1" aria-pressed="false">Set 1</button><button type="button" data-s="2" aria-pressed="false">Set 2</button></div><span class="lcount" style="color:var(--mut)"></span></div><div class="items"></div><div class="lend"></div><p class="none" hidden>No questions fit these filters.</p></div>
+<div class="v-guide" hidden><nav class="gtoc" aria-label="In this guide"><a href="#" data-to="g1-what-this-topic-is-about">What this topic is about</a><a href="#" data-to="g1-key-results">Key results</a><a href="#" data-to="g1-the-exam-recipe">The exam recipe</a><a href="#" data-to="g1-checklist">Checklist</a></nav><article class="gbody im"><h1 id="g1-topic-guide">Topic guide</h1>
+<h2 id="g1-what-this-topic-is-about">What this topic is about</h2>
+<p>$$\min_x f(x)\quad\text{subject to}\quad g(x)=0,\qquad g:\mathbb R^n\to\mathbb R^m,\ m&lt;n .$$<br>The tools are the <strong>Lagrangian</strong> $L=f+\lambda^\top g$, the <strong>first-order (Kuhn–Tucker/Lagrange) conditions</strong>, <strong>regularity</strong>, the <strong>second-order condition on the tangent space</strong>, <strong>constraint elimination</strong>, and the <strong>sensitivity</strong> meaning of $\lambda$.</p>
+<p>This is the core of exam Questions 2–4: 2025 Q2 (cusp constraint, non-regular optimum, wrong elimination), 2025 Q3 (three isolated admissible points), 2024 Q3a–b ($x=0$ vs $x^2=0$), 2024 Q4b (cubic roots of $-1$), and past paper A Q2 (Cobb–Douglas with a budget). Expect 10–20 marks.</p>
+<h2 id="g1-key-results">Key results</h2>
+<div class="i-box i-key"><div class="i-boxt">Key results</div>
+<p><strong>Regular point.</strong> The rows of $\frac{\partial g}{\partial x}(\bar x)$ (constraint gradients) are linearly independent.</p>
+<p><strong>First-order necessary conditions.</strong> If $x^\star$ is a local minimiser <strong>and regular</strong>, there is a unique $\lambda^\star$ with $\nabla f(x^\star)+\frac{\partial g}{\partial x}(x^\star)^\top\lambda^\star=0$ and $g(x^\star)=0$.</p>
+<p><strong>Second-order sufficient condition.</strong> If these hold and $s^\top\nabla^2_{xx}L(x^\star,\lambda^\star)s&gt;0$ for every $s\ne0$ with $\frac{\partial g}{\partial x}s=0$, then $x^\star$ is a strict local minimiser. A negative value on the tangent space means a local maximiser; mixed signs mean a constrained saddle.</p>
+<p><strong>Linear constraints + quadratic cost.</strong> For $\min\tfrac12x^\top Qx$ s.t. $Ax=b$: $x^\star=Q^{-1}A^\top(AQ^{-1}A^\top)^{-1}b$, $\lambda^\star=-(AQ^{-1}A^\top)^{-1}b$.</p>
+<p><strong>Sensitivity.</strong> With $L=f+\lambda^\top(g(x)-b)$: $\frac{d f^\star}{db}=-\lambda^\star$.</p>
+<p><strong>Global optimality.</strong> It follows from convexity (convex $f$, affine $g$), from compactness of the admissible set (compare all candidates <strong>and</strong> all non-regular points), or from an inequality.</p>
+</div>
+<h2 id="g1-the-exam-recipe">The exam recipe</h2>
+<p>1. <strong>Sketch</strong> the admissible set and a few level lines; guess the solution graphically (2–4 marks).<br>2. <strong>Regularity:</strong> compute $\frac{\partial g}{\partial x}$ and find where its rank drops <strong>on the admissible set</strong>. Non-regular admissible points are candidates the Lagrange conditions may miss.<br>3. <strong>Lagrange conditions:</strong> write $L$, set $\nabla_xL=0$, add $g=0$. Solve by case analysis (factorise; never divide by an expression that can vanish).<br>4. <strong>Classify:</strong> compute $\nabla^2_{xx}L$ at each candidate, find a basis $s$ of the tangent space $\{s:\nabla g^\top s=0\}$, and evaluate $s^\top\nabla^2Ls$.<br>5. <strong>Global:</strong> compare values over all candidates and non-regular points (compact case), or use convexity.<br>6. <strong>Elimination</strong> (often asked as an alternative): substitute, but <strong>carry the hidden inequality</strong>. E.g. $x_2^2=(x_1-1)^3$ implies $x_1\ge1$; $y^2=x-1$ implies $x\ge1$.</p>
+<div class="i-box i-trap"><div class="i-boxt">Trap, where marks are lost</div>
+<ul><li>Not checking regularity, which loses the non-regular optimum (2025 Q2: the optimum $(1,0)$ is non-regular and the conditions give <em>no</em> candidate).</li><li>Dividing by $x$ (or $\lambda$) without treating $x=0$ separately.</li><li>Using the full Hessian instead of its restriction to the tangent space.</li><li>Eliminating a constraint and forgetting the induced bound, which yields an unbounded reduced problem (2025 Q2e).</li><li>Writing the wrong sign in the sensitivity formula (it depends on how $L$ is written; state your convention).</li></ul>
+</div>
+<h1 id="g1-worked-examples-with-commentary">Worked examples with commentary</h1>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 1, 2025 Q2: a non-regular optimum</div>
+<p>$\min x_1^2+x_2^2$ s.t. $(x_1-1)^3-x_2^2=0$.<br><strong>Sketch:</strong> a cusp at $(1,0)$ opening to the right ($x_1\ge1$). The nearest point to the origin is $(1,0)$, with $f^\star=1$.<br><strong>Regularity:</strong> $\frac{\partial g}{\partial x}=[3(x_1-1)^2,\,-2x_2]=0$ only at $(1,0)$, which is admissible, so $(1,0)$ is non-regular.<br><strong>Conditions:</strong> $2x_1+3\lambda(x_1-1)^2=0$, $-2x_2(\lambda-1)=0$. If $x_2=0$ then $x_1=1$ and the first equation gives $2=0$: impossible. If $\lambda=1$: $2x_1+3(x_1-1)^2=0$, which has no real root. So there are <strong>no candidates</strong>, because the optimum is non-regular.<br><strong>Elimination:</strong> $x_2^2=(x_1-1)^3$ gives $f_{red}=x_1^2+(x_1-1)^3$, unbounded below ✗. Correct: add $x_1\ge1$; then $f_{red}$ is increasing on $[1,\infty)$, so $x_1=1$ ✓.<br><em>Commentary:</em> this is the template of the most frequently examined trap. Write "the optimal point is not regular, hence the necessary conditions need not hold there".</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 2, past paper A Q2 (Cobb–Douglas): multipliers as prices</div>
+<p>$\max KL$ s.t. $p_KK+p_LL=B$. As $\min-KL$: $-L+\lambda p_K=0$ and $-K+\lambda p_L=0$, so $p_KK=p_LL=\tfrac B2$ and $\lambda=\frac{B}{2p_Kp_L}$.<br>With a 10% budget increase, the estimate is $\Delta f\approx\lambda\Delta B=\frac{0.05B^2}{p_Kp_L}$; the exact value is $\frac{0.0525B^2}{p_Kp_L}$, so the estimate is within 5%.<br><em>Commentary:</em> the sign. $f^\star_{\min}(B)=-\frac{B^2}{4p_Kp_L}$, so $\frac{df^\star_{\min}}{dB}=-\lambda$ ✓, i.e. the production increases by $\lambda\,\Delta B$. Say this explicitly.</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 3, 2024 Q4b: isolated admissible points</div>
+<p>$\min1$ s.t. $\mathrm{Re}(z^3+1)=x^3-3xy^2+1=0$ and $\mathrm{Im}(z^3+1)=3x^2y-y^3=0$.<br>The Lagrange conditions $\lambda_1\nabla g_1+\lambda_2\nabla g_2=0$ with $g=0$. From $y(3x^2-y^2)=0$: $y=0$ ⇒ $x=-1$; or $y^2=3x^2$ ⇒ $x^3-9x^3=-1$ ⇒ $x=\tfrac12$, $y=\pm\tfrac{\sqrt3}2$. At these points the Jacobian is invertible (its determinant is $|3z^2|^2\ne0$), so $\lambda=0$.<br><em>Commentary:</em> when the admissible set is a finite set of regular points, <strong>every</strong> admissible point satisfies the necessary conditions, for <em>any</em> cost $f$ (only $\lambda$ changes). Then compare the values of $f$ directly.</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 4, second order on a plane</div>
+<p>$\min xy+yz+zx$ s.t. $x+y+z=3$: the candidate is $(1,1,1)$ with $\lambda=-2$. $\nabla^2L=\mathbf1\mathbf1^\top-I$; on $\sum s_i=0$, $s^\top\nabla^2Ls=(\sum s_i)^2-\|s\|^2=-\|s\|^2&lt;0$, so it is a <strong>maximiser</strong>, and the minimum does not exist ($f(t,-t,3)=-t^2$).<br><em>Commentary:</em> the full Hessian is indefinite (eigenvalues $2,-1,-1$), yet on the tangent plane it is negative definite. <strong>Only the tangent-space restriction matters.</strong></p>
+</div>
+<h2 id="g1-checklist">Checklist</h2>
+<ul><li>I write $L$, the conditions, and solve them by cases without losing solutions.</li><li>I always compute the rank of $\frac{\partial g}{\partial x}$ on the admissible set and treat non-regular points separately.</li><li>I classify with $s^\top\nabla^2_{xx}Ls$ on the tangent space (or the bordered Hessian).</li><li>I can eliminate constraints correctly, including the hidden inequalities.</li><li>I can interpret and use $\lambda$ as a sensitivity, with the sign convention stated.</li></ul><h1 class="gs">Set 2</h1><h1 id="g2-what-this-pack-trains">What this topic trains</h1>
+<p>Equality constraints appear in nearly every exam paper: find all candidates, classify them, and explain the multiplier. The marks are lost in three places: <strong>regularity is not checked</strong>, solutions of the nonlinear system are missed by dividing by something that can vanish, and the second-order test is applied to all directions instead of the tangent ones.</p>
+<div class="i-box i-key"><div class="i-boxt">Key facts</div>
+<ul><li>Problem: $\min f(x)$ s.t. $g(x)=0$, $g:\mathbb R^n\to\mathbb R^m$. $x$ is <strong>regular</strong> if $\nabla g_1,\ldots,\nabla g_m$ are independent, i.e. $\mathrm{rank}\,\frac{\partial g}{\partial x}=m$.</li><li>$L(x,\lambda)=f(x)+\lambda^\top g(x)$. First order: $x^\star$ regular local minimiser ⇒ $\nabla_xL=0$, $g=0$ for a unique $\lambda^\star$.</li><li>Second order: $s^\top\nabla^2_{xx}L\,s\ge0$ (necessary), $&gt;0$ (sufficient) for all $s\ne0$ with $\frac{\partial g}{\partial x}s=0$.</li><li>One constraint in $\mathbb R^2$: a single number decides, $s^\top\nabla^2_{xx}L\,s$ with $s\perp\nabla g$.</li><li>Sensitivity: for $g(x)=c$ and $L=f+\lambda^\top(g-c)$ the optimal value satisfies $\nabla J(c)=-\lambda^\star$.</li><li>Lagrangian sufficiency: if $x^\star$ is feasible and minimises $L(\cdot,\lambda)$ over <strong>all</strong> $x$ for some $\lambda$, then $x^\star$ is a global solution.</li><li>Existence: a compact feasible set and continuous $f$ give a global minimiser and maximiser (Weierstrass).</li></ul>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 1: full exam answer</div>
+<p><em>Find and classify the candidates of $f=x_1+2x_2$ s.t. $x_2^2+x_1x_2=1$.</em><br><strong>Regularity:</strong> $\nabla g=(x_2,\,2x_2+x_1)=0$ only at 0, which is not feasible ⇒ all feasible points are regular.<br><strong>First order:</strong> $1+\lambda x_2=0$, $2+\lambda(2x_2+x_1)=0$. The first gives $\lambda=-1/x_2$; then $2-2-\frac{x_1}{x_2}=0$ ⇒ $x_1=0$, $x_2=\pm1$.<br><strong>Second order:</strong> $\nabla^2L=\lambda\begin{bmatrix}0&amp;1\\1&amp;2\end{bmatrix}$. At $(0,1)$: $\lambda=-1$, $\nabla g=(1,2)$, $s=(2,-1)$: $s^\top\nabla^2Ls=-(-4+2)=2&gt;0$: local minimiser, $f=2$. At $(0,-1)$: $\lambda=1$: value $-2&lt;0$: local maximiser, $f=-2$.<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="331.2pt" height="259.2pt" viewBox="0 0 331.2 259.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ 
+ <defs>
+  
+ </defs>
+ <g id="g2-t5_branches-figure_1">
+  <g id="g2-t5_branches-patch_1">
+   <path d="M 0 259.2 
+L 331.2 259.2 
+L 331.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g2-t5_branches-axes_1">
+   <g id="g2-t5_branches-patch_2">
+    <path d="M 43.382 219.688 
+L 318.645 219.688 
+L 318.645 13.32 
+L 43.382 13.32 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g2-t5_branches-matplotlib.axis_1">
+    <g id="g2-t5_branches-xtick_1">
+     <g id="g2-t5_branches-line2d_1">
+      <defs>
+       <path id="t5_branches-m82a105fb3e" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="43.382" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_1">
+      <!-- −4 -->
+      <g transform="translate(36.748016 233.526594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t5_branches-DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+        <path id="t5_branches-DejaVuSans-34" d="M 2419 4116 
+L 825 1625 
+L 2419 1625 
+L 2419 4116 
+z
+M 2253 4666 
+L 3047 4666 
+L 3047 1625 
+L 3713 1625 
+L 3713 1100 
+L 3047 1100 
+L 3047 0 
+L 2419 0 
+L 2419 1100 
+L 313 1100 
+L 313 1709 
+L 2253 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t5_branches-DejaVuSans-2212"/>
+       <use xlink:href="#t5_branches-DejaVuSans-34" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_2">
+     <g id="g2-t5_branches-line2d_2">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="77.789875" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_2">
+      <!-- −3 -->
+      <g transform="translate(71.155891 233.526594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t5_branches-DejaVuSans-33" d="M 2597 2516 
+Q 3050 2419 3304 2112 
+Q 3559 1806 3559 1356 
+Q 3559 666 3084 287 
+Q 2609 -91 1734 -91 
+Q 1441 -91 1130 -33 
+Q 819 25 488 141 
+L 488 750 
+Q 750 597 1062 519 
+Q 1375 441 1716 441 
+Q 2309 441 2620 675 
+Q 2931 909 2931 1356 
+Q 2931 1769 2642 2001 
+Q 2353 2234 1838 2234 
+L 1294 2234 
+L 1294 2753 
+L 1863 2753 
+Q 2328 2753 2575 2939 
+Q 2822 3125 2822 3475 
+Q 2822 3834 2567 4026 
+Q 2313 4219 1838 4219 
+Q 1578 4219 1281 4162 
+Q 984 4106 628 3988 
+L 628 4550 
+Q 988 4650 1302 4700 
+Q 1616 4750 1894 4750 
+Q 2613 4750 3031 4423 
+Q 3450 4097 3450 3541 
+Q 3450 3153 3228 2886 
+Q 3006 2619 2597 2516 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t5_branches-DejaVuSans-2212"/>
+       <use xlink:href="#t5_branches-DejaVuSans-33" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_3">
+     <g id="g2-t5_branches-line2d_3">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="112.19775" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_3">
+      <!-- −2 -->
+      <g transform="translate(105.563766 233.526594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t5_branches-DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t5_branches-DejaVuSans-2212"/>
+       <use xlink:href="#t5_branches-DejaVuSans-32" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_4">
+     <g id="g2-t5_branches-line2d_4">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="146.605625" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_4">
+      <!-- −1 -->
+      <g transform="translate(139.971641 233.526594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t5_branches-DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t5_branches-DejaVuSans-2212"/>
+       <use xlink:href="#t5_branches-DejaVuSans-31" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_5">
+     <g id="g2-t5_branches-line2d_5">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="181.0135" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_5">
+      <!-- 0 -->
+      <g transform="translate(178.150375 233.526594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t5_branches-DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t5_branches-DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_6">
+     <g id="g2-t5_branches-line2d_6">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="215.421375" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_6">
+      <!-- 1 -->
+      <g transform="translate(212.55825 233.526594) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_7">
+     <g id="g2-t5_branches-line2d_7">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="249.82925" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_7">
+      <!-- 2 -->
+      <g transform="translate(246.966125 233.526594) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_8">
+     <g id="g2-t5_branches-line2d_8">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="284.237125" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_8">
+      <!-- 3 -->
+      <g transform="translate(281.374 233.526594) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-33"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-xtick_9">
+     <g id="g2-t5_branches-line2d_9">
+      <g>
+       <use xlink:href="#t5_branches-m82a105fb3e" x="318.645" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_9">
+      <!-- 4 -->
+      <g transform="translate(315.781875 233.526594) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-34"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-text_10">
+     <!-- $x_1$ -->
+     <g transform="translate(176.1985 246.236906) scale(0.09 -0.09)">
+      <defs>
+       <path id="t5_branches-DejaVuSans-Oblique-78" d="M 3841 3500 
+L 2234 1784 
+L 3219 0 
+L 2559 0 
+L 1819 1388 
+L 531 0 
+L -166 0 
+L 1556 1844 
+L 641 3500 
+L 1300 3500 
+L 1972 2234 
+L 3144 3500 
+L 3841 3500 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#t5_branches-DejaVuSans-Oblique-78" transform="translate(0 0.3125)"/>
+      <use xlink:href="#t5_branches-DejaVuSans-31" transform="translate(59.179688 -16.09375) scale(0.7)"/>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t5_branches-matplotlib.axis_2">
+    <g id="g2-t5_branches-ytick_1">
+     <g id="g2-t5_branches-line2d_10">
+      <defs>
+       <path id="t5_branches-m14667ea1d1" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#t5_branches-m14667ea1d1" x="43.382" y="219.688" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_11">
+      <!-- −3 -->
+      <g transform="translate(23.114031 223.107297) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-2212"/>
+       <use xlink:href="#t5_branches-DejaVuSans-33" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-ytick_2">
+     <g id="g2-t5_branches-line2d_11">
+      <g>
+       <use xlink:href="#t5_branches-m14667ea1d1" x="43.382" y="185.293333" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_12">
+      <!-- −2 -->
+      <g transform="translate(23.114031 188.71263) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-2212"/>
+       <use xlink:href="#t5_branches-DejaVuSans-32" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-ytick_3">
+     <g id="g2-t5_branches-line2d_12">
+      <g>
+       <use xlink:href="#t5_branches-m14667ea1d1" x="43.382" y="150.898667" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_13">
+      <!-- −1 -->
+      <g transform="translate(23.114031 154.317964) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-2212"/>
+       <use xlink:href="#t5_branches-DejaVuSans-31" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-ytick_4">
+     <g id="g2-t5_branches-line2d_13">
+      <g>
+       <use xlink:href="#t5_branches-m14667ea1d1" x="43.382" y="116.504" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_14">
+      <!-- 0 -->
+      <g transform="translate(30.65575 119.923297) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-ytick_5">
+     <g id="g2-t5_branches-line2d_14">
+      <g>
+       <use xlink:href="#t5_branches-m14667ea1d1" x="43.382" y="82.109333" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_15">
+      <!-- 1 -->
+      <g transform="translate(30.65575 85.52863) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-ytick_6">
+     <g id="g2-t5_branches-line2d_15">
+      <g>
+       <use xlink:href="#t5_branches-m14667ea1d1" x="43.382" y="47.714667" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_16">
+      <!-- 2 -->
+      <g transform="translate(30.65575 51.133964) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-ytick_7">
+     <g id="g2-t5_branches-line2d_16">
+      <g>
+       <use xlink:href="#t5_branches-m14667ea1d1" x="43.382" y="13.32" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t5_branches-text_17">
+      <!-- 3 -->
+      <g transform="translate(30.65575 16.739297) scale(0.09 -0.09)">
+       <use xlink:href="#t5_branches-DejaVuSans-33"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t5_branches-text_18">
+     <!-- $x_2$ -->
+     <g transform="translate(17.242313 121.319) rotate(-90) scale(0.09 -0.09)">
+      <use xlink:href="#t5_branches-DejaVuSans-Oblique-78" transform="translate(0 0.3125)"/>
+      <use xlink:href="#t5_branches-DejaVuSans-32" transform="translate(59.179688 -16.09375) scale(0.7)"/>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t5_branches-QuadContourSet_1">
+    <path d="M 43.382 116.504 
+L 149.513368 169.549313 
+M 162.966292 176.273193 
+L 249.82925 219.688 
+L 249.82925 219.688 
+" clip-path="url(#t5_branches-pc87b0b1a4e)" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #8a8a90; stroke-width: 0.9"/>
+    <path d="M 43.382 82.109333 
+L 82.719247 101.770407 
+M 96.257858 108.537113 
+L 318.645 219.688 
+L 318.645 219.688 
+" clip-path="url(#t5_branches-pc87b0b1a4e)" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #8a8a90; stroke-width: 0.9"/>
+    <path d="M 43.382 47.714667 
+L 271.828712 161.894175 
+M 282.882388 167.418892 
+L 318.645 185.293333 
+L 318.645 185.293333 
+" clip-path="url(#t5_branches-pc87b0b1a4e)" style="fill: none; stroke: #8a8a90; stroke-width: 0.9"/>
+    <path d="M 43.382 13.32 
+L 299.312168 141.235961 
+M 310.451532 146.803505 
+L 318.645 150.898667 
+L 318.645 150.898667 
+" clip-path="url(#t5_branches-pc87b0b1a4e)" style="fill: none; stroke: #8a8a90; stroke-width: 0.9"/>
+    <path d="M 112.19775 13.32 
+L 239.485309 76.939348 
+M 250.538986 82.464065 
+L 318.645 116.504 
+L 318.645 116.504 
+" clip-path="url(#t5_branches-pc87b0b1a4e)" style="fill: none; stroke: #8a8a90; stroke-width: 0.9"/>
+   </g>
+   <g id="g2-t5_branches-QuadContourSet_2">
+    <path d="M 272.767833 219.688 
+L 260.83977 209.077834 
+L 248.452935 198.367614 
+L 238.130572 189.750004 
+L 229.155852 182.54176 
+L 220.926635 176.21344 
+L 213.356902 170.673641 
+L 206.475327 165.902834 
+L 199.549589 161.38904 
+L 193.400335 157.64172 
+L 187.206917 154.132972 
+L 181.0135 150.897805 
+L 174.820083 147.941932 
+L 168.954359 145.39552 
+L 163.738982 143.33184 
+L 157.616145 141.137444 
+L 151.422728 139.153643 
+L 145.22931 137.384842 
+L 138.113699 135.59304 
+L 131.095095 134.04528 
+L 123.896427 132.65431 
+L 114.95038 131.162945 
+L 105.316175 129.800758 
+L 94.993813 128.568426 
+L 83.295135 127.399263 
+L 69.531985 126.264563 
+L 54.39252 125.246424 
+L 43.382 124.623144 
+M 89.259167 13.32 
+L 101.18723 23.930166 
+L 113.574065 34.640386 
+L 123.896427 43.257996 
+L 132.871148 50.46624 
+L 141.100365 56.79456 
+L 148.670097 62.334359 
+L 155.551672 67.105166 
+L 162.477411 71.61896 
+L 168.626665 75.36628 
+L 174.820083 78.875028 
+L 181.0135 82.110195 
+L 187.206917 85.066068 
+L 193.072641 87.61248 
+L 198.288018 89.67616 
+L 204.410855 91.870556 
+L 210.604273 93.854357 
+L 216.79769 95.623158 
+L 223.913301 97.41496 
+L 230.931905 98.96272 
+L 238.130572 100.35369 
+L 247.07662 101.845055 
+L 256.710825 103.207242 
+L 267.033187 104.439574 
+L 278.731865 105.608737 
+L 292.495015 106.743437 
+L 307.63448 107.761576 
+L 318.645 108.384856 
+L 318.645 108.384856 
+" clip-path="url(#t5_branches-pc87b0b1a4e)" style="fill: none; stroke: #2f6fb0; stroke-width: 1.8"/>
+   </g>
+   <g id="g2-t5_branches-line2d_17">
+    <defs>
+     <path id="t5_branches-mfc138ffbcd" d="M 0 2.5 
+C 0.663008 2.5 1.29895 2.236584 1.767767 1.767767 
+C 2.236584 1.29895 2.5 0.663008 2.5 0 
+C 2.5 -0.663008 2.236584 -1.29895 1.767767 -1.767767 
+C 1.29895 -2.236584 0.663008 -2.5 0 -2.5 
+C -0.663008 -2.5 -1.29895 -2.236584 -1.767767 -1.767767 
+C -2.236584 -1.29895 -2.5 -0.663008 -2.5 0 
+C -2.5 0.663008 -2.236584 1.29895 -1.767767 1.767767 
+C -1.29895 2.236584 -0.663008 2.5 0 2.5 
+z
+" style="stroke: #c43b3b"/>
+    </defs>
+    <g clip-path="url(#t5_branches-pc87b0b1a4e)">
+     <use xlink:href="#t5_branches-mfc138ffbcd" x="181.0135" y="82.109333" style="fill: #c43b3b; stroke: #c43b3b"/>
+    </g>
+   </g>
+   <g id="g2-t5_branches-line2d_18">
+    <g clip-path="url(#t5_branches-pc87b0b1a4e)">
+     <use xlink:href="#t5_branches-mfc138ffbcd" x="181.0135" y="150.898667" style="fill: #c43b3b; stroke: #c43b3b"/>
+    </g>
+   </g>
+   <g id="g2-t5_branches-patch_3">
+    <path d="M 43.382 219.688 
+L 43.382 13.32 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t5_branches-patch_4">
+    <path d="M 43.382 219.688 
+L 318.645 219.688 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t5_branches-text_19">
+    <!-- local min, $f=2$ -->
+    <g style="fill: #c43b3b" transform="translate(186.0135 77.109333) scale(0.09 -0.09)">
+     <defs>
+      <path id="t5_branches-DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-63" d="M 3122 3366 
+L 3122 2828 
+Q 2878 2963 2633 3030 
+Q 2388 3097 2138 3097 
+Q 1578 3097 1268 2742 
+Q 959 2388 959 1747 
+Q 959 1106 1268 751 
+Q 1578 397 2138 397 
+Q 2388 397 2633 464 
+Q 2878 531 3122 666 
+L 3122 134 
+Q 2881 22 2623 -34 
+Q 2366 -91 2075 -91 
+Q 1284 -91 818 406 
+Q 353 903 353 1747 
+Q 353 2603 823 3093 
+Q 1294 3584 2113 3584 
+Q 2378 3584 2631 3529 
+Q 2884 3475 3122 3366 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-61" d="M 2194 1759 
+Q 1497 1759 1228 1600 
+Q 959 1441 959 1056 
+Q 959 750 1161 570 
+Q 1363 391 1709 391 
+Q 2188 391 2477 730 
+Q 2766 1069 2766 1631 
+L 2766 1759 
+L 2194 1759 
+z
+M 3341 1997 
+L 3341 0 
+L 2766 0 
+L 2766 531 
+Q 2569 213 2275 61 
+Q 1981 -91 1556 -91 
+Q 1019 -91 701 211 
+Q 384 513 384 1019 
+Q 384 1609 779 1909 
+Q 1175 2209 1959 2209 
+L 2766 2209 
+L 2766 2266 
+Q 2766 2663 2505 2880 
+Q 2244 3097 1772 3097 
+Q 1472 3097 1187 3025 
+Q 903 2953 641 2809 
+L 641 3341 
+Q 956 3463 1253 3523 
+Q 1550 3584 1831 3584 
+Q 2591 3584 2966 3190 
+Q 3341 2797 3341 1997 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-20" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-6d" d="M 3328 2828 
+Q 3544 3216 3844 3400 
+Q 4144 3584 4550 3584 
+Q 5097 3584 5394 3201 
+Q 5691 2819 5691 2113 
+L 5691 0 
+L 5113 0 
+L 5113 2094 
+Q 5113 2597 4934 2840 
+Q 4756 3084 4391 3084 
+Q 3944 3084 3684 2787 
+Q 3425 2491 3425 1978 
+L 3425 0 
+L 2847 0 
+L 2847 2094 
+Q 2847 2600 2669 2842 
+Q 2491 3084 2119 3084 
+Q 1678 3084 1418 2786 
+Q 1159 2488 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1356 3278 1631 3431 
+Q 1906 3584 2284 3584 
+Q 2666 3584 2933 3390 
+Q 3200 3197 3328 2828 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-2c" d="M 750 794 
+L 1409 794 
+L 1409 256 
+L 897 -744 
+L 494 -744 
+L 750 256 
+L 750 794 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-Oblique-66" d="M 3059 4863 
+L 2969 4384 
+L 2419 4384 
+Q 2106 4384 1964 4261 
+Q 1822 4138 1753 3809 
+L 1691 3500 
+L 2638 3500 
+L 2553 3053 
+L 1606 3053 
+L 1013 0 
+L 434 0 
+L 1031 3053 
+L 481 3053 
+L 563 3500 
+L 1113 3500 
+L 1159 3744 
+Q 1278 4363 1576 4613 
+Q 1875 4863 2516 4863 
+L 3059 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="t5_branches-DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#t5_branches-DejaVuSans-6c" transform="translate(0 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-6f" transform="translate(27.783203 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-63" transform="translate(88.964844 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-61" transform="translate(143.945312 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-6c" transform="translate(205.224609 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-20" transform="translate(233.007812 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-6d" transform="translate(264.794922 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-69" transform="translate(362.207031 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-6e" transform="translate(389.990234 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-2c" transform="translate(453.369141 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-20" transform="translate(485.15625 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-Oblique-66" transform="translate(516.943359 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-3d" transform="translate(571.630859 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-32" transform="translate(674.902344 0.015625)"/>
+    </g>
+   </g>
+   <g id="g2-t5_branches-text_20">
+    <!-- local max, $f=-2$ -->
+    <g style="fill: #c43b3b" transform="translate(186.0135 145.898667) scale(0.09 -0.09)">
+     <defs>
+      <path id="t5_branches-DejaVuSans-78" d="M 3513 3500 
+L 2247 1797 
+L 3578 0 
+L 2900 0 
+L 1881 1375 
+L 863 0 
+L 184 0 
+L 1544 1831 
+L 300 3500 
+L 978 3500 
+L 1906 2253 
+L 2834 3500 
+L 3513 3500 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#t5_branches-DejaVuSans-6c" transform="translate(0 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-6f" transform="translate(27.783203 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-63" transform="translate(88.964844 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-61" transform="translate(143.945312 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-6c" transform="translate(205.224609 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-20" transform="translate(233.007812 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-6d" transform="translate(264.794922 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-61" transform="translate(362.207031 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-78" transform="translate(423.486328 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-2c" transform="translate(482.666016 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-20" transform="translate(514.453125 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-Oblique-66" transform="translate(546.240234 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-3d" transform="translate(600.927734 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-2212" transform="translate(704.199219 0.015625)"/>
+     <use xlink:href="#t5_branches-DejaVuSans-32" transform="translate(787.988281 0.015625)"/>
+    </g>
+   </g>
+   <g id="g2-t5_branches-text_21">
+    <g clip-path="url(#t5_branches-pc87b0b1a4e)">
+     <!-- -4 -->
+     <g style="fill: #8a8a90" transform="translate(152.252795 173.020137) rotate(-332.598993) scale(0.07 -0.07)">
+      <defs>
+       <path id="t5_branches-DejaVuSans-2d" d="M 313 2009 
+L 1997 2009 
+L 1997 1497 
+L 313 1497 
+L 313 2009 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#t5_branches-DejaVuSans-2d"/>
+      <use xlink:href="#t5_branches-DejaVuSans-34" transform="translate(36.083984 0)"/>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t5_branches-text_22">
+    <g clip-path="url(#t5_branches-pc87b0b1a4e)">
+     <!-- -2 -->
+     <g style="fill: #8a8a90" transform="translate(85.501517 105.262643) rotate(-332.598993) scale(0.07 -0.07)">
+      <use xlink:href="#t5_branches-DejaVuSans-2d"/>
+      <use xlink:href="#t5_branches-DejaVuSans-32" transform="translate(36.083984 0)"/>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t5_branches-text_23">
+    <g clip-path="url(#t5_branches-pc87b0b1a4e)">
+     <!-- 0 -->
+     <g style="fill: #8a8a90" transform="translate(274.489579 165.346546) rotate(-332.598993) scale(0.07 -0.07)">
+      <use xlink:href="#t5_branches-DejaVuSans-30"/>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t5_branches-text_24">
+    <g clip-path="url(#t5_branches-pc87b0b1a4e)">
+     <!-- 2 -->
+     <g style="fill: #8a8a90" transform="translate(302.015879 144.709746) rotate(-332.598993) scale(0.07 -0.07)">
+      <use xlink:href="#t5_branches-DejaVuSans-32"/>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t5_branches-text_25">
+    <g clip-path="url(#t5_branches-pc87b0b1a4e)">
+     <!-- 4 -->
+     <g style="fill: #8a8a90" transform="translate(242.146177 80.39172) rotate(-332.598993) scale(0.07 -0.07)">
+      <use xlink:href="#t5_branches-DejaVuSans-34"/>
+     </g>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g2-t5_branches-pc87b0b1a4e">
+   <rect x="43.382" y="13.32" width="275.263" height="206.368"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>The feasible set has two branches. The local minimum value 2 is larger than the local maximum value −2: no contradiction, since the points lie on different branches and $f$ is unbounded.</figcaption></figure><em>Commentary:</em> the feasible set is not compact, so nothing global follows. On $x_1=\tfrac1{x_2}-x_2$: $f=\tfrac1{x_2}+x_2$, unbounded in both directions.</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 2: when the multiplier does not exist</div>
+<p><em>$\min x_1$ s.t. $x_2^2-x_1^3=0$.</em><br>Feasibility needs $x_1\ge0$, so $x^\star=(0,0)$ is the global minimiser. But $\nabla f+\lambda\nabla g=(1,0)+\lambda(0,0)\ne0$: <strong>no $\lambda$ exists</strong>. The point is not regular ($\nabla g=0$).<br><em>Commentary:</em> the first-order conditions list only the regular candidates. Non-regular feasible points must be added to the list by hand and compared by the value of $f$.</p>
+</div>
+<div class="i-box i-trap"><div class="i-boxt">Trap</div>
+<p>Never divide by a variable without recording the case where it is zero. Factor instead: $x_1(1+\lambda x_2)=0$ gives <strong>two</strong> branches.</p>
+</div></article></div>
+<div class="v-cards cardsv" hidden></div><div class="v-learn learn" hidden></div></main></body></html>

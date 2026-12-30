@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Global and integer | Optimisation</title><meta name="description" content="Lessons and questions on global optimisation and integer programming, with worked solutions."><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/katex.min.css?v=03638cc3"><link rel="stylesheet" href="assets/app.css?v=03638cc3">
+<script src="data/topics.js?v=03638cc3"></script><script src="assets/app.js?v=03638cc3"></script><script src="assets/motion.js?v=03638cc3"></script><script src="assets/art.js?v=03638cc3"></script><script src="assets/scenes.js?v=03638cc3"></script><script src="assets/cheer.js?v=03638cc3"></script><script src="assets/sky.js?v=03638cc3"></script><script src="assets/objects.js?v=03638cc3"></script><script src="assets/katex.min.js?v=03638cc3" defer></script><script src="data/t08.js?v=03638cc3" defer></script><script src="data/l08.js?v=03638cc3" defer></script><script src="data/c08.js?v=03638cc3" defer></script><script src="assets/card.js?v=03638cc3" defer></script><script src="assets/learn.js?v=03638cc3" defer></script><script src="assets/flash.js?v=03638cc3" defer></script><script src="assets/topic.js?v=03638cc3" defer></script><script src="assets/guide.js?v=03638cc3" defer></script></head>
+<body data-t="8" data-g="8"><div class="sky" aria-hidden="true"><canvas></canvas></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:currentColor;stroke:none"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#d4513f;stroke:none"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#3b8fd0;stroke:none"/></marker></defs></svg><a class="skip" href="#main">Skip to content</a><header class="top"><a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-width="2" transform="rotate(-28 12 12)"><ellipse cx="12" cy="12" rx="10.4" ry="7" stroke="#e2674c"/><ellipse cx="12" cy="12" rx="6.4" ry="4" stroke="#e3a21b"/></g><circle cx="12" cy="12" r="1.9" fill="#3b7de0"/></svg><span>Optimisation</span></a><nav aria-label="Main"><a href="index.html">Topics</a><a href="mixed.html">Mixed practice</a><a href="exam.html">Mock papers</a><a href="facts.html">Key results</a><a href="search.html">Search</a></nav><div class="tools"><a class="stc" href="index.html" hidden><svg class="flame" data-s="off" viewBox="0 0 24 32" aria-hidden="true"><path class="o" d="M12 1C13 8 21 13 21 21.5 21 27.5 17 31 12 31S3 27.5 3 21.5C3 13 11 8 12 1z"/><path class="c" d="M12 14c.6 4 4.6 6.4 4.6 10.8 0 3.4-2 5.2-4.6 5.2s-4.6-1.8-4.6-5.2C7.4 20.4 11.4 18 12 14z"/></svg><b></b><span class="vh"></span></a><a class="cd" href="index.html" hidden></a><a class="syncchip" href="index.html#sync">Sync is off</a><button class="ib themebtn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div></header>
+<main id="main" class="wrap">
+<div class="head th"><div><a class="back" href="index.html">All topics</a><h1>Global optimisation and integer programming</h1><p class="lead">Lipschitz bounds, tunnelling, branch and bound, and cuts</p></div><canvas class="tart" data-a="8" aria-hidden="true"></canvas></div>
+<div class="bar tabs seg" role="group" aria-label="View"><button data-v="learn" aria-pressed="false">Lessons</button><button data-v="grid" aria-pressed="true">Questions</button><button data-v="cards" aria-pressed="false">Flashcards</button><button data-v="list" aria-pressed="false">Full list</button><button data-v="guide" aria-pressed="false">Guide</button></div>
+<div class="v-grid"><div class="bar"><a class="btn start" href="#">Start question 1</a><a class="btn alt learnb" href="#learn" hidden></a><span class="tdone" style="color:var(--mut)"></span><span class="sp"></span><div class="seg sets" role="group" aria-label="Set"><button type="button" data-s="1" aria-pressed="true">Set 1</button><button type="button" data-s="2" aria-pressed="false">Set 2</button></div></div><div class="rows"></div><p class="legend"><span><i class="m1"></i>Got it</span><span><i class="m2"></i>Do again</span><span><i></i>Not done</span><span>Set 2 has all new questions. Try it a few days after set 1</span></p></div>
+<div class="v-one one" hidden><a class="back allq" href="t08.html">Global and integer: all questions</a><div class="stagebox"></div></div>
+<div class="v-list list" hidden><div class="bar"><div class="seg fl" role="group" aria-label="Level"><button type="button" data-l="0" aria-pressed="true">All levels</button><button type="button" data-l="1" aria-pressed="false">Easy</button><button type="button" data-l="2" aria-pressed="false">Moderate</button><button type="button" data-l="3" aria-pressed="false">Exam standard</button><button type="button" data-l="4" aria-pressed="false">Hard</button><button type="button" data-l="5" aria-pressed="false">Very hard</button><button type="button" data-l="6" aria-pressed="false">Tutorial</button></div><div class="seg fs" role="group" aria-label="Show"><button type="button" data-s="all" aria-pressed="true">All</button><button type="button" data-s="todo" aria-pressed="false">Not done</button><button type="button" data-s="redo" aria-pressed="false">Do again</button></div><div class="seg f2" role="group" aria-label="Set"><button type="button" data-s="0" aria-pressed="true">Both sets</button><button type="button" data-s="1" aria-pressed="false">Set 1</button><button type="button" data-s="2" aria-pressed="false">Set 2</button></div><span class="lcount" style="color:var(--mut)"></span></div><div class="items"></div><div class="lend"></div><p class="none" hidden>No questions fit these filters.</p></div>
+<div class="v-guide" hidden><nav class="gtoc" aria-label="In this guide"><a href="#" data-to="g1-what-this-topic-is-about">What this topic is about</a><a href="#" data-to="g1-key-results">Key results</a><a href="#" data-to="g1-modelling-toolkit-binary-variables">Modelling toolkit (binary variables)</a><a href="#" data-to="g1-checklist">Checklist</a></nav><article class="gbody im"><h1 id="g1-topic-guide">Topic guide</h1>
+<h2 id="g1-what-this-topic-is-about">What this topic is about</h2>
+<p>Two ways in which "find the stationary points" is not enough:</p>
+<p>1. <strong>Global optimisation</strong> (notes, Chapter 4). Many local minima, so we need methods that look for the <em>global</em> one. These are deterministic (<strong>Lipschitz / Schubert–Mladineo</strong>, <strong>Branin's trajectories</strong>, <strong>tunnelling</strong>) or probabilistic (<strong>random search</strong>, <strong>multistart</strong>), and the key questions are guarantees and stopping rules.<br>2. <strong>Integer programming</strong> (MIP slides). Variables restricted to integers or binaries. The topics are <strong>modelling</strong> (knapsack, capital budgeting, fixed charge, dichotomies, plant location, assignment, shortest path), <strong>relaxations and bounds</strong>, <strong>enumeration and branch and bound</strong>, <strong>cutting planes</strong>, and <strong>total unimodularity</strong> (when the LP relaxation already gives integer solutions).</p>
+<p>In recent papers this material appears less often than Topics 1–7, but it is in the course notes and slides and gives straightforward marks when asked. The exam style is: compute one or two Schubert–Mladineo steps, formulate a small MILP, solve it with branch and bound, check TU.</p>
+<h2 id="g1-key-results">Key results</h2>
+<div class="i-box i-key"><div class="i-boxt">Key results</div>
+<p><strong>Lipschitz bound.</strong> $|f(x)-f(y)|\le L\|x-y\|$ ⇒ $f(x)\ge f(x_j)-L\|x-x_j\|$.</p>
+<p><strong>Schubert–Mladineo:</strong> $F_k(x)=\max_{j\le k}\{f(x_j)-L\|x-x_j\|\}$, and $x_{k+1}=\arg\min F_k$. In 1-D, between two samples $a&lt;b$: $x=\frac{a+b}2+\frac{f(a)-f(b)}{2L}$, with lower bound $\frac{f(a)+f(b)}2-\frac{L(b-a)}2$. The minima $F_k^\star$ of $F_k$ increase to $f^\star$, and $f(x_{\rm best})-F_k^\star$ is a certified gap (a stopping rule).</p>
+<p><strong>Branin:</strong> $\frac d{dt}\nabla f(x(t))=\mp\nabla f(x(t))$ ⇒ $\nabla f(x(t))=e^{\mp t}\nabla f(x_0)$. It is continuous Newton, attracted by <strong>all</strong> stationary points, and has no stopping rule.</p>
+<p><strong>Tunnelling:</strong> after a local minimum $x_k^\star$, find $x$ with $T(x)=\frac{f(x)-f(x_k^\star)}{\|x-x_k^\star\|^{2\alpha}}\le0$, then restart the local search. This gives monotone progress but again no stopping rule.</p>
+<p><strong>Multistart / random search:</strong> if each trial succeeds with probability $p$, then $P(\text{success in }N)=1-(1-p)^N$. $p$ shrinks exponentially with the dimension.</p>
+<p><strong>Relaxation:</strong> $S_1\supseteq S_2$ ⇒ $\max_{S_1}\ge\max_{S_2}$. With an integer objective, $z_{IP}\le\lfloor z_{LP}\rfloor$.</p>
+<p><strong>Branch and bound (max):</strong> solve the LP relaxation and branch on a fractional $x_j$ ($x_j\le\lfloor\cdot\rfloor$ or $x_j\ge\lceil\cdot\rceil$). Prune a node if it is infeasible, if its bound is $\le$ the incumbent, or if it is integral (which updates the incumbent).</p>
+<p><strong>Total unimodularity:</strong> every square submatrix has determinant $0,\pm1$. Then the vertices of $\{Ax\le b,x\ge0\}$ are integral for every integer $b$. A sufficient test: entries in $\{0,\pm1\}$, at most two non-zeros per column, and a row partition $Q_1,Q_2$ such that same-sign pairs are split across the parts and opposite-sign pairs sit in the same part. This holds for assignment and shortest-path (network) matrices.</p>
+</div>
+<h2 id="g1-modelling-toolkit-binary-variables">Modelling toolkit (binary variables)</h2>
+<ul><li><strong>Select / not select:</strong> $x_j\in\{0,1\}$ (knapsack, capital budgeting).</li><li><strong>Fixed charge:</strong> cost $dy+cx$ with $x\le uy$ and $y\in\{0,1\}$.</li><li><strong>Either–or</strong> ($g\le0$ or $h\le0$): $g\le\delta\bar g$, $h\le(1-\delta)\bar h$ with known bounds $\bar g,\bar h$.</li><li><strong>Logical:</strong> "at most $k$": $\sum x_j\le k$. "$j$ only if $i$": $x_j\le x_i$. "Both or neither": $x_i=x_j$.</li></ul>
+<div class="i-box i-trap"><div class="i-boxt">Trap, where marks are lost</div>
+<ul><li>Rounding the LP solution and claiming optimality. It can be infeasible or suboptimal (the slides' example: LP $(\tfrac{11}4,\tfrac94)$, integer optimum $(3,1)$).</li><li>In B&amp;B, pruning a node whose bound <em>exceeds</em> the incumbent. Prune only if bound $\le$ incumbent (for max).</li><li>Computing a Lipschitz constant on the wrong interval, or underestimating it. A too-small $L$ invalidates all the lower bounds.</li><li>Big-M constants that are not valid upper bounds.</li></ul>
+</div>
+<h1 id="g1-worked-examples-with-commentary">Worked examples with commentary</h1>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 1, slides' ILP by branch and bound</div>
+<p>$\max2x_1+x_2$ s.t. $x_1+x_2\le5$, $-x_1+x_2\le0$, $6x_1+2x_2\le21$, $x\ge0$ integer. The LP gives $(\tfrac{11}4,\tfrac94)$, $z=7.75$.</p>
+<ul><li>Branch $x_1\le2$: LP $(2,2)$, $z=6$, integral ⇒ incumbent 6.</li><li>Branch $x_1\ge3$: LP $(3,1.5)$, $z=7.5$ ⇒ branch on $x_2$. $x_2\ge2$ is infeasible. $x_2\le1$ gives $(\tfrac{19}6,1)$, $z=7.33$ ⇒ branch on $x_1$: $x_1\ge4$ is infeasible; $x_1\le3$ gives $(3,1)$, $z=7$ ⇒ incumbent 7.</li></ul>
+<p>All nodes are closed, so the optimum is $(3,1)$, $z=7$.<br><em>Commentary:</em> write the tree as a list of nodes with "LP solution, value, action". The cut $2x_1+x_2\le7$ (from $\lfloor7.75\rfloor$) would have shortened the search.</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 2, Schubert–Mladineo on $\sin\pi x$, $[0,2]$, $L=\pi$</div>
+<p>$f(0)=f(2)=0$ ⇒ $x_1=1$, $F^\star=-\pi$; $f(1)=0$. The next cone minima are at $0.5$ and $1.5$ (bound $-\tfrac\pi2$): $f(0.5)=1$, $f(1.5)=-1$. Then $[1,1.5]$ gives the bound $-1.285$ at $x\approx1.409$, where $f\approx-0.96$. So $f^\star\in[-1.285,-1]$.<br><em>Commentary:</em> the method stops evaluating in $[0,1]$ once the best value $-1$ is below every lower bound there ($\approx-0.29$). This is the "branch-and-bound" logic of global optimisation.</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 3, TU check by the partition rule</div>
+<p>The incidence matrix of a directed graph has, in each column, one $+1$ and one $-1$. Put all rows in $Q_1$: opposite-sign pairs lie in the same part ✓ ⇒ TU ⇒ shortest-path and network-flow LPs have integral vertex solutions.<br>For the assignment matrix (each column has two $+1$s, one in a "worker" row and one in a "job" row), put the worker rows in $Q_1$ and the job rows in $Q_2$ ✓.</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 4, modelling a fixed charge</div>
+<p>Two products with profits 6 and 5, set-up costs 10 and 8, and constraints $x_1+x_2\le6$, $2x_1+x_2\le10$: $\max6x_1+5x_2-10y_1-8y_2$ with $x_1\le5y_1$ and $x_2\le6y_2$. Enumerating $y$ gives $y=(0,1)$, $x_2=6$, profit 22. This beats $(4,2)$ with both set-ups (profit $34-18=16$).<br><em>Commentary:</em> the big-M values (5 and 6) are implied by the other constraints. State why they are valid.</p>
+</div>
+<h2 id="g1-checklist">Checklist</h2>
+<ul><li>I can compute Lipschitz constants and run Schubert–Mladineo with bounds and gaps.</li><li>I can explain Branin, tunnelling and multistart, with their pros and cons and stopping rules.</li><li>I can model knapsack, fixed charge, dichotomy, plant location and assignment problems.</li><li>I can run branch and bound with correct pruning and derive simple cuts.</li><li>I can test total unimodularity directly or with the partition rule, and explain why it matters.</li></ul><h1 class="gs">Set 2</h1><h1 id="g2-what-this-pack-trains">What this topic trains</h1>
+<p>Two families of problems for which stationary points are not enough: <strong>global optimisation</strong> of functions with many local minima, and <strong>integer programming</strong>. In both, the central idea is the same: a <em>bound</em> on what is still possible, compared with the <em>best value found</em>. Expect to carry out a few steps of an algorithm by hand, to model a small problem with binary variables, and to argue about guarantees.</p>
+<div class="i-box i-key"><div class="i-boxt">Key facts</div>
+<ul><li>Lipschitz bound: $f(x)\ge f(x_j)-L|x-x_j|$. Schubert–Mladineo takes the minimum of $F_k(x)=\max_{j\le k}\{f(x_j)-L|x-x_j|\}$ as next point. Between neighbours $a&lt;b$: $x=\frac{a+b}2+\frac{f(a)-f(b)}{2L}$, bound $\frac{f(a)+f(b)}2-\frac{L(b-a)}2$; at a free end $e$: bound $f(x_j)-L|e-x_j|$. The gap (best value minus bound) gives a stopping rule.</li><li>Branin: $\frac d{dt}\nabla f(x(t))=\mp\nabla f(x(t))$, i.e. $\dot x=\mp[\nabla^2f]^{-1}\nabla f$, $\nabla f(x(t))=e^{\mp t}\nabla f(x_0)$. Attracted by <strong>all</strong> non-degenerate stationary points. Modified: multiply by $\det\nabla^2f$; defined everywhere, and saddles become unstable.</li><li>Tunnelling: after a local minimiser $x_k^\star$ find a zero of $T(x)=\frac{f(x)-f(x_k^\star)}{\|x-x_k^\star\|^{2\lambda}}$, $\lambda$ large enough that $T(x_k^\star)&gt;0$. The values $f(x_k^\star)$ decrease; no stopping criterion.</li><li>Multistart: $P=1-(1-\theta)^N$ with $\theta=\frac{m(A)}{m(D)}$.</li><li>Relaxation (max): $z_{LP}\ge z_{IP}$; for integer data $z_{IP}\le\lfloor z_{LP}\rfloor$. Branch and bound closes a node when it is infeasible, integral, or its bound is not better than the incumbent.</li><li>Rounding cut: if $\sum a_jx_j\le b$ is valid with $x\ge0$ integer, so is $\sum\lfloor a_j\rfloor x_j\le\lfloor b\rfloor$; first combine rows with weights $u\ge0$.</li><li>Totally unimodular matrix: all square submatrices have determinant $0,\pm1$; then the vertices of $\{Ax\le b,x\ge0\}$ are integral for integral $b$.</li><li>Big-M: $g(x)\le M(1-\delta)$ with $M\ge\max g$ over the other constraints; choose $M$ as small as possible.</li></ul>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 1: three steps of Schubert–Mladineo</div>
+<p><em>$f(x)=\sin3x+\tfrac x2$ on $[0,4]$, $L=3.5$ (since $|3\cos3x+\tfrac12|\le3.5$), start with the end points.</em></p>
+<table class="i-tb"><tr><th>$k$</th><th>new point</th><th>bound $F^\star$</th><th>best value before</th></tr>
+<tr><td>1</td><td>$1.7909$</td><td>$-6.2683$</td><td>$0$</td></tr>
+<tr><td>2</td><td>$0.8804$</td><td>$-3.0813$</td><td>$0$</td></tr>
+<tr><td>3</td><td>$2.7015$</td><td>$-3.0813$</td><td>$0$</td></tr>
+<tr><td>4</td><td>$0.3087$</td><td>$-1.0806$</td><td>$0$</td></tr>
+</table><p>Best value found: $0$; the true minimum is $-0.2285$.<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="331.2pt" height="259.2pt" viewBox="0 0 331.2 259.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ 
+ <defs>
+  
+ </defs>
+ <g id="g2-t8_sm-figure_1">
+  <g id="g2-t8_sm-patch_1">
+   <path d="M 0 259.2 
+L 331.2 259.2 
+L 331.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g2-t8_sm-axes_1">
+   <g id="g2-t8_sm-patch_2">
+    <path d="M 29.95 233.12 
+L 321.48 233.12 
+L 321.48 9.72 
+L 29.95 9.72 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g2-t8_sm-matplotlib.axis_1">
+    <g id="g2-t8_sm-xtick_1">
+     <g id="g2-t8_sm-line2d_1">
+      <defs>
+       <path id="t8_sm-m82a105fb3e" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="43.201364" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_1">
+      <!-- 0.0 -->
+      <g transform="translate(36.044957 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_sm-DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+        <path id="t8_sm-DejaVuSans-2e" d="M 684 794 
+L 1344 794 
+L 1344 0 
+L 684 0 
+L 684 794 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_sm-DejaVuSans-30"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-30" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_2">
+     <g id="g2-t8_sm-line2d_2">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="76.329773" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_2">
+      <!-- 0.5 -->
+      <g transform="translate(69.173366 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_sm-DejaVuSans-35" d="M 691 4666 
+L 3169 4666 
+L 3169 4134 
+L 1269 4134 
+L 1269 2991 
+Q 1406 3038 1543 3061 
+Q 1681 3084 1819 3084 
+Q 2600 3084 3056 2656 
+Q 3513 2228 3513 1497 
+Q 3513 744 3044 326 
+Q 2575 -91 1722 -91 
+Q 1428 -91 1123 -41 
+Q 819 9 494 109 
+L 494 744 
+Q 775 591 1075 516 
+Q 1375 441 1709 441 
+Q 2250 441 2565 725 
+Q 2881 1009 2881 1497 
+Q 2881 1984 2565 2268 
+Q 2250 2553 1709 2553 
+Q 1456 2553 1204 2497 
+Q 953 2441 691 2322 
+L 691 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_sm-DejaVuSans-30"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-35" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_3">
+     <g id="g2-t8_sm-line2d_3">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="109.458182" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_3">
+      <!-- 1.0 -->
+      <g transform="translate(102.301776 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_sm-DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_sm-DejaVuSans-31"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-30" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_4">
+     <g id="g2-t8_sm-line2d_4">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="142.586591" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_4">
+      <!-- 1.5 -->
+      <g transform="translate(135.430185 246.958594) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-31"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-35" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_5">
+     <g id="g2-t8_sm-line2d_5">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="175.715" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_5">
+      <!-- 2.0 -->
+      <g transform="translate(168.558594 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_sm-DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_sm-DejaVuSans-32"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-30" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_6">
+     <g id="g2-t8_sm-line2d_6">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="208.843409" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_6">
+      <!-- 2.5 -->
+      <g transform="translate(201.687003 246.958594) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-32"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-35" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_7">
+     <g id="g2-t8_sm-line2d_7">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="241.971818" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_7">
+      <!-- 3.0 -->
+      <g transform="translate(234.815412 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_sm-DejaVuSans-33" d="M 2597 2516 
+Q 3050 2419 3304 2112 
+Q 3559 1806 3559 1356 
+Q 3559 666 3084 287 
+Q 2609 -91 1734 -91 
+Q 1441 -91 1130 -33 
+Q 819 25 488 141 
+L 488 750 
+Q 750 597 1062 519 
+Q 1375 441 1716 441 
+Q 2309 441 2620 675 
+Q 2931 909 2931 1356 
+Q 2931 1769 2642 2001 
+Q 2353 2234 1838 2234 
+L 1294 2234 
+L 1294 2753 
+L 1863 2753 
+Q 2328 2753 2575 2939 
+Q 2822 3125 2822 3475 
+Q 2822 3834 2567 4026 
+Q 2313 4219 1838 4219 
+Q 1578 4219 1281 4162 
+Q 984 4106 628 3988 
+L 628 4550 
+Q 988 4650 1302 4700 
+Q 1616 4750 1894 4750 
+Q 2613 4750 3031 4423 
+Q 3450 4097 3450 3541 
+Q 3450 3153 3228 2886 
+Q 3006 2619 2597 2516 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_sm-DejaVuSans-33"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-30" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_8">
+     <g id="g2-t8_sm-line2d_8">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="275.100227" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_8">
+      <!-- 3.5 -->
+      <g transform="translate(267.943821 246.958594) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-33"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-35" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-xtick_9">
+     <g id="g2-t8_sm-line2d_9">
+      <g>
+       <use xlink:href="#t8_sm-m82a105fb3e" x="308.228636" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_9">
+      <!-- 4.0 -->
+      <g transform="translate(301.07223 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_sm-DejaVuSans-34" d="M 2419 4116 
+L 825 1625 
+L 2419 1625 
+L 2419 4116 
+z
+M 2253 4666 
+L 3047 4666 
+L 3047 1625 
+L 3713 1625 
+L 3713 1100 
+L 3047 1100 
+L 3047 0 
+L 2419 0 
+L 2419 1100 
+L 313 1100 
+L 313 1709 
+L 2253 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_sm-DejaVuSans-34"/>
+       <use xlink:href="#t8_sm-DejaVuSans-2e" transform="translate(63.623047 0)"/>
+       <use xlink:href="#t8_sm-DejaVuSans-30" transform="translate(95.410156 0)"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t8_sm-matplotlib.axis_2">
+    <g id="g2-t8_sm-ytick_1">
+     <g id="g2-t8_sm-line2d_10">
+      <defs>
+       <path id="t8_sm-m14667ea1d1" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#t8_sm-m14667ea1d1" x="29.95" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_10">
+      <!-- −4 -->
+      <g transform="translate(9.682031 236.539297) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_sm-DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_sm-DejaVuSans-2212"/>
+       <use xlink:href="#t8_sm-DejaVuSans-34" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-ytick_2">
+     <g id="g2-t8_sm-line2d_11">
+      <g>
+       <use xlink:href="#t8_sm-m14667ea1d1" x="29.95" y="200.267059" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_11">
+      <!-- −3 -->
+      <g transform="translate(9.682031 203.686356) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-2212"/>
+       <use xlink:href="#t8_sm-DejaVuSans-33" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-ytick_3">
+     <g id="g2-t8_sm-line2d_12">
+      <g>
+       <use xlink:href="#t8_sm-m14667ea1d1" x="29.95" y="167.414118" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_12">
+      <!-- −2 -->
+      <g transform="translate(9.682031 170.833415) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-2212"/>
+       <use xlink:href="#t8_sm-DejaVuSans-32" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-ytick_4">
+     <g id="g2-t8_sm-line2d_13">
+      <g>
+       <use xlink:href="#t8_sm-m14667ea1d1" x="29.95" y="134.561176" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_13">
+      <!-- −1 -->
+      <g transform="translate(9.682031 137.980473) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-2212"/>
+       <use xlink:href="#t8_sm-DejaVuSans-31" transform="translate(83.789062 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-ytick_5">
+     <g id="g2-t8_sm-line2d_14">
+      <g>
+       <use xlink:href="#t8_sm-m14667ea1d1" x="29.95" y="101.708235" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_14">
+      <!-- 0 -->
+      <g transform="translate(17.22375 105.127532) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-ytick_6">
+     <g id="g2-t8_sm-line2d_15">
+      <g>
+       <use xlink:href="#t8_sm-m14667ea1d1" x="29.95" y="68.855294" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_15">
+      <!-- 1 -->
+      <g transform="translate(17.22375 72.274591) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_sm-ytick_7">
+     <g id="g2-t8_sm-line2d_16">
+      <g>
+       <use xlink:href="#t8_sm-m14667ea1d1" x="29.95" y="36.002353" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_sm-text_16">
+      <!-- 2 -->
+      <g transform="translate(17.22375 39.42165) scale(0.09 -0.09)">
+       <use xlink:href="#t8_sm-DejaVuSans-32"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t8_sm-line2d_17">
+    <path d="M 43.201364 101.708235 
+L 50.498735 89.24046 
+L 54.47912 82.855884 
+L 57.796107 77.925765 
+L 60.781395 73.874374 
+L 63.434985 70.630954 
+L 65.756876 68.100063 
+L 68.078767 65.878539 
+L 70.400658 63.984557 
+L 72.39085 62.632976 
+L 74.381043 61.539758 
+L 76.371235 60.709771 
+L 78.361427 60.145747 
+L 80.35162 59.848257 
+L 82.341812 59.815712 
+L 84.332004 60.044373 
+L 86.322196 60.528379 
+L 88.312389 61.2598 
+L 90.302581 62.228696 
+L 92.292773 63.4232 
+L 94.614664 65.083563 
+L 96.936555 67.0076 
+L 99.590145 69.493834 
+L 102.575433 72.602706 
+L 106.224119 76.751357 
+L 111.1996 82.790054 
+L 119.823767 93.287539 
+L 123.472452 97.354235 
+L 126.457741 100.372397 
+L 129.111331 102.761543 
+L 131.433222 104.589058 
+L 133.755113 106.143213 
+L 135.745305 107.23986 
+L 137.735497 108.105436 
+L 139.725689 108.728913 
+L 141.715882 109.101229 
+L 143.706074 109.215358 
+L 145.696266 109.066369 
+L 147.686459 108.651468 
+L 149.676651 107.970019 
+L 151.666843 107.023546 
+L 153.657035 105.815726 
+L 155.647228 104.352357 
+L 157.969119 102.33272 
+L 160.29101 99.991993 
+L 162.612901 97.349666 
+L 165.26649 93.989977 
+L 168.251779 89.823905 
+L 171.568766 84.78882 
+L 175.549151 78.312651 
+L 181.188029 68.660363 
+L 189.480497 54.483599 
+L 193.460881 48.122644 
+L 196.777868 43.219098 
+L 199.763157 39.196457 
+L 202.416747 35.982002 
+L 204.738638 33.478746 
+L 207.060529 31.286677 
+L 209.38242 29.423644 
+L 211.372612 28.099521 
+L 213.362804 27.034387 
+L 215.352996 26.232879 
+L 217.343189 25.697499 
+L 219.333381 25.428587 
+L 221.323573 25.42432 
+L 223.313766 25.680731 
+L 225.303958 26.191733 
+L 227.29415 26.949177 
+L 229.284342 27.942912 
+L 231.606233 29.384713 
+L 233.928124 31.109355 
+L 236.581714 33.393993 
+L 239.235304 35.972356 
+L 242.552291 39.536926 
+L 246.532676 44.184087 
+L 253.498349 52.756961 
+L 258.805528 59.131625 
+L 262.454214 63.177151 
+L 265.439502 66.1723 
+L 268.093092 68.537048 
+L 270.414983 70.340457 
+L 272.736874 71.86821 
+L 274.727066 72.940619 
+L 276.717259 73.780681 
+L 278.707451 74.377575 
+L 280.697643 74.722454 
+L 282.687835 74.808515 
+L 284.678028 74.631055 
+L 286.66822 74.187512 
+L 288.658412 73.477479 
+L 290.648605 72.502716 
+L 292.638797 71.267127 
+L 294.628989 69.776736 
+L 296.95088 67.726811 
+L 299.272771 65.357444 
+L 301.594662 62.688444 
+L 304.248252 59.301055 
+L 307.23354 55.107844 
+L 308.228636 53.630351 
+L 308.228636 53.630351 
+" clip-path="url(#t8_sm-p0753538686)" style="fill: none; stroke: #2f6fb0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t8_sm-line2d_18">
+    <path d="M 43.201364 101.708235 
+L 63.434985 136.822643 
+L 63.766684 137.020816 
+L 101.580337 71.566786 
+L 139.393991 137.190433 
+L 141.384183 133.774796 
+L 161.617805 98.660388 
+L 161.949503 98.384006 
+L 170.905369 113.926448 
+L 171.237067 113.939866 
+L 221.986971 25.866024 
+L 222.318669 25.719288 
+L 273.068573 113.79313 
+L 273.400271 114.073184 
+L 308.228636 53.630351 
+L 308.228636 53.630351 
+" clip-path="url(#t8_sm-p0753538686)" style="fill: none; stroke: #c43b3b; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t8_sm-line2d_19">
+    <defs>
+     <path id="t8_sm-mf470b09c8a" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #2f6fb0"/>
+    </defs>
+    <g clip-path="url(#t8_sm-p0753538686)">
+     <use xlink:href="#t8_sm-mf470b09c8a" x="43.201364" y="101.708235" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_sm-mf470b09c8a" x="308.228636" y="53.630351" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_sm-mf470b09c8a" x="161.863283" y="98.234374" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_sm-mf470b09c8a" x="101.531469" y="71.481978" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_sm-mf470b09c8a" x="222.195096" y="25.504833" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+    </g>
+   </g>
+   <g id="g2-t8_sm-patch_3">
+    <path d="M 29.95 233.12 
+L 29.95 9.72 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t8_sm-patch_4">
+    <path d="M 29.95 233.12 
+L 321.48 233.12 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t8_sm-text_17">
+    <!-- $f$ -->
+    <g style="fill: #2f6fb0" transform="translate(215.469091 39.287647) scale(0.09 -0.09)">
+     <defs>
+      <path id="t8_sm-DejaVuSans-Oblique-66" d="M 3059 4863 
+L 2969 4384 
+L 2419 4384 
+Q 2106 4384 1964 4261 
+Q 1822 4138 1753 3809 
+L 1691 3500 
+L 2638 3500 
+L 2553 3053 
+L 1606 3053 
+L 1013 0 
+L 434 0 
+L 1031 3053 
+L 481 3053 
+L 563 3500 
+L 1113 3500 
+L 1159 3744 
+Q 1278 4363 1576 4613 
+Q 1875 4863 2516 4863 
+L 3059 4863 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#t8_sm-DejaVuSans-Oblique-66" transform="translate(0 0.015625)"/>
+    </g>
+   </g>
+   <g id="g2-t8_sm-text_18">
+    <!-- lower bound -->
+    <g style="fill: #c43b3b" transform="translate(198.904886 203.552353) scale(0.09 -0.09)">
+     <defs>
+      <path id="t8_sm-DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-77" d="M 269 3500 
+L 844 3500 
+L 1563 769 
+L 2278 3500 
+L 2956 3500 
+L 3675 769 
+L 4391 3500 
+L 4966 3500 
+L 4050 0 
+L 3372 0 
+L 2619 2869 
+L 1863 0 
+L 1184 0 
+L 269 3500 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-20" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-62" d="M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+M 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2969 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-75" d="M 544 1381 
+L 544 3500 
+L 1119 3500 
+L 1119 1403 
+Q 1119 906 1312 657 
+Q 1506 409 1894 409 
+Q 2359 409 2629 706 
+Q 2900 1003 2900 1516 
+L 2900 3500 
+L 3475 3500 
+L 3475 0 
+L 2900 0 
+L 2900 538 
+Q 2691 219 2414 64 
+Q 2138 -91 1772 -91 
+Q 1169 -91 856 284 
+Q 544 659 544 1381 
+z
+M 1991 3584 
+L 1991 3584 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_sm-DejaVuSans-64" d="M 2906 2969 
+L 2906 4863 
+L 3481 4863 
+L 3481 0 
+L 2906 0 
+L 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+z
+M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#t8_sm-DejaVuSans-6c"/>
+     <use xlink:href="#t8_sm-DejaVuSans-6f" transform="translate(27.783203 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-77" transform="translate(88.964844 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-65" transform="translate(170.751953 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-72" transform="translate(232.275391 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-20" transform="translate(273.388672 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-62" transform="translate(305.175781 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-6f" transform="translate(368.652344 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-75" transform="translate(429.833984 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-6e" transform="translate(493.212891 0)"/>
+     <use xlink:href="#t8_sm-DejaVuSans-64" transform="translate(556.591797 0)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g2-t8_sm-p0753538686">
+   <rect x="29.95" y="9.72" width="291.53" height="223.4"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>The saw-tooth lower bound after five evaluations.</figcaption></figure><em>Commentary:</em> always write the bound next to the point. Only the interval with the <strong>lowest</strong> bound is refined; intervals whose bound is above the best value can be deleted for ever.</p>
+</div>
+<div class="i-box i-worked"><div class="i-boxt">Worked example 2: branch and bound as a table</div>
+<p><em>$\max2x_1+x_2$ s.t. $x_1+x_2\le5$, $-x_1+x_2\le0$, $6x_1+2x_2\le21$, $x\ge0$ integer.</em> (Example of the course slides.)</p>
+<table class="i-tb"><tr><th>node</th><th>new bound</th><th>LP solution</th><th>value</th><th>action</th></tr>
+<tr><td>0</td><td>, </td><td>$(\tfrac{11}{4},\,\tfrac{9}{4})$</td><td>$\tfrac{31}{4}$</td><td>branch on $x_1$</td></tr>
+<tr><td>1</td><td>$x_1\ge3$</td><td>$(3,\,\tfrac{3}{2})$</td><td>$\tfrac{15}{2}$</td><td>branch on $x_2$</td></tr>
+<tr><td>3</td><td>$x_2\ge2$</td><td>, </td><td>, </td><td>infeasible</td></tr>
+<tr><td>4</td><td>$x_2\le1$</td><td>$(\tfrac{19}{6},\,1)$</td><td>$\tfrac{22}{3}$</td><td>branch on $x_1$</td></tr>
+<tr><td>5</td><td>$x_1\ge4$</td><td>, </td><td>, </td><td>infeasible</td></tr>
+<tr><td>6</td><td>$x_1\le3$</td><td>$(3,\,1)$</td><td>$7$</td><td>integral: incumbent</td></tr>
+<tr><td>2</td><td>$x_1\le2$</td><td>$(2,\,2)$</td><td>$6$</td><td>bound ≤ $7$: prune</td></tr>
+</table><p>Solution $(3,1)$, value 7.<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="331.2pt" height="259.2pt" viewBox="0 0 331.2 259.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ 
+ <defs>
+  
+ </defs>
+ <g id="g2-t8_bb-figure_1">
+  <g id="g2-t8_bb-patch_1">
+   <path d="M 0 259.2 
+L 331.2 259.2 
+L 331.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="g2-t8_bb-axes_1">
+   <g id="g2-t8_bb-patch_2">
+    <path d="M 22.48 233.12 
+L 321.48 233.12 
+L 321.48 9.72 
+L 22.48 9.72 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="g2-t8_bb-patch_3">
+    <path d="M 41.565106 218.860426 
+L 200.60766 100.030638 
+L 216.511915 111.913617 
+L 264.224681 218.860426 
+z
+" clip-path="url(#t8_bb-p59924f98ef)" style="fill: #2f6fb0; opacity: 0.15; stroke: #2f6fb0; stroke-linejoin: miter"/>
+   </g>
+   <g id="g2-t8_bb-matplotlib.axis_1">
+    <g id="g2-t8_bb-xtick_1">
+     <g id="g2-t8_bb-line2d_1">
+      <defs>
+       <path id="t8_bb-m82a105fb3e" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#t8_bb-m82a105fb3e" x="41.565106" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_1">
+      <!-- 0 -->
+      <g transform="translate(38.701981 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_bb-DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_bb-DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-xtick_2">
+     <g id="g2-t8_bb-line2d_2">
+      <g>
+       <use xlink:href="#t8_bb-m82a105fb3e" x="105.182128" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_2">
+      <!-- 1 -->
+      <g transform="translate(102.319003 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_bb-DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_bb-DejaVuSans-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-xtick_3">
+     <g id="g2-t8_bb-line2d_3">
+      <g>
+       <use xlink:href="#t8_bb-m82a105fb3e" x="168.799149" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_3">
+      <!-- 2 -->
+      <g transform="translate(165.936024 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_bb-DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_bb-DejaVuSans-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-xtick_4">
+     <g id="g2-t8_bb-line2d_4">
+      <g>
+       <use xlink:href="#t8_bb-m82a105fb3e" x="232.41617" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_4">
+      <!-- 3 -->
+      <g transform="translate(229.553045 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_bb-DejaVuSans-33" d="M 2597 2516 
+Q 3050 2419 3304 2112 
+Q 3559 1806 3559 1356 
+Q 3559 666 3084 287 
+Q 2609 -91 1734 -91 
+Q 1441 -91 1130 -33 
+Q 819 25 488 141 
+L 488 750 
+Q 750 597 1062 519 
+Q 1375 441 1716 441 
+Q 2309 441 2620 675 
+Q 2931 909 2931 1356 
+Q 2931 1769 2642 2001 
+Q 2353 2234 1838 2234 
+L 1294 2234 
+L 1294 2753 
+L 1863 2753 
+Q 2328 2753 2575 2939 
+Q 2822 3125 2822 3475 
+Q 2822 3834 2567 4026 
+Q 2313 4219 1838 4219 
+Q 1578 4219 1281 4162 
+Q 984 4106 628 3988 
+L 628 4550 
+Q 988 4650 1302 4700 
+Q 1616 4750 1894 4750 
+Q 2613 4750 3031 4423 
+Q 3450 4097 3450 3541 
+Q 3450 3153 3228 2886 
+Q 3006 2619 2597 2516 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_bb-DejaVuSans-33"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-xtick_5">
+     <g id="g2-t8_bb-line2d_5">
+      <g>
+       <use xlink:href="#t8_bb-m82a105fb3e" x="296.033191" y="233.12" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_5">
+      <!-- 4 -->
+      <g transform="translate(293.170066 246.958594) scale(0.09 -0.09)">
+       <defs>
+        <path id="t8_bb-DejaVuSans-34" d="M 2419 4116 
+L 825 1625 
+L 2419 1625 
+L 2419 4116 
+z
+M 2253 4666 
+L 3047 4666 
+L 3047 1625 
+L 3713 1625 
+L 3713 1100 
+L 3047 1100 
+L 3047 0 
+L 2419 0 
+L 2419 1100 
+L 313 1100 
+L 313 1709 
+L 2253 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#t8_bb-DejaVuSans-34"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t8_bb-matplotlib.axis_2">
+    <g id="g2-t8_bb-ytick_1">
+     <g id="g2-t8_bb-line2d_6">
+      <defs>
+       <path id="t8_bb-m14667ea1d1" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#t8_bb-m14667ea1d1" x="22.48" y="218.860426" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_6">
+      <!-- 0 -->
+      <g transform="translate(9.75375 222.279722) scale(0.09 -0.09)">
+       <use xlink:href="#t8_bb-DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-ytick_2">
+     <g id="g2-t8_bb-line2d_7">
+      <g>
+       <use xlink:href="#t8_bb-m14667ea1d1" x="22.48" y="171.328511" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_7">
+      <!-- 1 -->
+      <g transform="translate(9.75375 174.747808) scale(0.09 -0.09)">
+       <use xlink:href="#t8_bb-DejaVuSans-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-ytick_3">
+     <g id="g2-t8_bb-line2d_8">
+      <g>
+       <use xlink:href="#t8_bb-m14667ea1d1" x="22.48" y="123.796596" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_8">
+      <!-- 2 -->
+      <g transform="translate(9.75375 127.215893) scale(0.09 -0.09)">
+       <use xlink:href="#t8_bb-DejaVuSans-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-ytick_4">
+     <g id="g2-t8_bb-line2d_9">
+      <g>
+       <use xlink:href="#t8_bb-m14667ea1d1" x="22.48" y="76.264681" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_9">
+      <!-- 3 -->
+      <g transform="translate(9.75375 79.683978) scale(0.09 -0.09)">
+       <use xlink:href="#t8_bb-DejaVuSans-33"/>
+      </g>
+     </g>
+    </g>
+    <g id="g2-t8_bb-ytick_5">
+     <g id="g2-t8_bb-line2d_10">
+      <g>
+       <use xlink:href="#t8_bb-m14667ea1d1" x="22.48" y="28.732766" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="g2-t8_bb-text_10">
+      <!-- 4 -->
+      <g transform="translate(9.75375 32.152063) scale(0.09 -0.09)">
+       <use xlink:href="#t8_bb-DejaVuSans-34"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="g2-t8_bb-line2d_11">
+    <defs>
+     <path id="t8_bb-mf470b09c8a" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #2f6fb0"/>
+    </defs>
+    <g clip-path="url(#t8_bb-p59924f98ef)">
+     <use xlink:href="#t8_bb-mf470b09c8a" x="41.565106" y="218.860426" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_bb-mf470b09c8a" x="105.182128" y="218.860426" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_bb-mf470b09c8a" x="168.799149" y="218.860426" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_bb-mf470b09c8a" x="232.41617" y="218.860426" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_bb-mf470b09c8a" x="105.182128" y="171.328511" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_bb-mf470b09c8a" x="168.799149" y="171.328511" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_bb-mf470b09c8a" x="232.41617" y="171.328511" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+     <use xlink:href="#t8_bb-mf470b09c8a" x="168.799149" y="123.796596" style="fill: #2f6fb0; stroke: #2f6fb0"/>
+    </g>
+   </g>
+   <g id="g2-t8_bb-line2d_12">
+    <defs>
+     <path id="t8_bb-m743daac888" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #8a8a90"/>
+    </defs>
+    <g clip-path="url(#t8_bb-p59924f98ef)">
+     <use xlink:href="#t8_bb-m743daac888" x="296.033191" y="218.860426" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="41.565106" y="171.328511" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="296.033191" y="171.328511" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="41.565106" y="123.796596" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="105.182128" y="123.796596" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="232.41617" y="123.796596" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="296.033191" y="123.796596" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="41.565106" y="76.264681" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="105.182128" y="76.264681" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="168.799149" y="76.264681" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="232.41617" y="76.264681" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="296.033191" y="76.264681" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="41.565106" y="28.732766" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="105.182128" y="28.732766" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="168.799149" y="28.732766" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="232.41617" y="28.732766" style="fill-opacity: 0; stroke: #8a8a90"/>
+     <use xlink:href="#t8_bb-m743daac888" x="296.033191" y="28.732766" style="fill-opacity: 0; stroke: #8a8a90"/>
+    </g>
+   </g>
+   <g id="g2-t8_bb-line2d_13">
+    <defs>
+     <path id="t8_bb-m0c8075f55e" d="M -3 3 
+L 3 3 
+L 3 -3 
+L -3 -3 
+z
+" style="stroke: #c43b3b; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#t8_bb-p59924f98ef)">
+     <use xlink:href="#t8_bb-m0c8075f55e" x="216.511915" y="111.913617" style="fill: #c43b3b; stroke: #c43b3b; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="g2-t8_bb-line2d_14">
+    <defs>
+     <path id="t8_bb-m2cca4ce735" d="M 0 -6.5 
+L -1.459341 -2.00861 
+L -6.181867 -2.00861 
+L -2.361263 0.767221 
+L -3.820604 5.25861 
+L -0 2.482779 
+L 3.820604 5.25861 
+L 2.361263 0.767221 
+L 6.181867 -2.00861 
+L 1.459341 -2.00861 
+z
+" style="stroke: #c43b3b; stroke-linejoin: bevel"/>
+    </defs>
+    <g clip-path="url(#t8_bb-p59924f98ef)">
+     <use xlink:href="#t8_bb-m2cca4ce735" x="232.41617" y="171.328511" style="fill: #c43b3b; stroke: #c43b3b; stroke-linejoin: bevel"/>
+    </g>
+   </g>
+   <g id="g2-t8_bb-line2d_15">
+    <path d="M 168.799149 233.12 
+L 168.799149 9.72 
+" clip-path="url(#t8_bb-p59924f98ef)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #888888"/>
+   </g>
+   <g id="g2-t8_bb-line2d_16">
+    <path d="M 232.41617 233.12 
+L 232.41617 9.72 
+" clip-path="url(#t8_bb-p59924f98ef)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #888888"/>
+   </g>
+   <g id="g2-t8_bb-patch_4">
+    <path d="M 22.48 233.12 
+L 22.48 9.72 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t8_bb-patch_5">
+    <path d="M 22.48 233.12 
+L 321.48 233.12 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="g2-t8_bb-text_11">
+    <!-- LP -->
+    <g style="fill: #c43b3b" transform="translate(222.873617 109.537021) scale(0.09 -0.09)">
+     <defs>
+      <path id="t8_bb-DejaVuSans-4c" d="M 628 4666 
+L 1259 4666 
+L 1259 531 
+L 3531 531 
+L 3531 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_bb-DejaVuSans-50" d="M 1259 4147 
+L 1259 2394 
+L 2053 2394 
+Q 2494 2394 2734 2622 
+Q 2975 2850 2975 3272 
+Q 2975 3691 2734 3919 
+Q 2494 4147 2053 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 2053 4666 
+Q 2838 4666 3239 4311 
+Q 3641 3956 3641 3272 
+Q 3641 2581 3239 2228 
+Q 2838 1875 2053 1875 
+L 1259 1875 
+L 1259 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#t8_bb-DejaVuSans-4c"/>
+     <use xlink:href="#t8_bb-DejaVuSans-50" transform="translate(55.712891 0)"/>
+    </g>
+   </g>
+   <g id="g2-t8_bb-text_12">
+    <!-- integer -->
+    <g style="fill: #c43b3b" transform="translate(240.050213 173.705106) scale(0.09 -0.09)">
+     <defs>
+      <path id="t8_bb-DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_bb-DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_bb-DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_bb-DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_bb-DejaVuSans-67" d="M 2906 1791 
+Q 2906 2416 2648 2759 
+Q 2391 3103 1925 3103 
+Q 1463 3103 1205 2759 
+Q 947 2416 947 1791 
+Q 947 1169 1205 825 
+Q 1463 481 1925 481 
+Q 2391 481 2648 825 
+Q 2906 1169 2906 1791 
+z
+M 3481 434 
+Q 3481 -459 3084 -895 
+Q 2688 -1331 1869 -1331 
+Q 1566 -1331 1297 -1286 
+Q 1028 -1241 775 -1147 
+L 775 -588 
+Q 1028 -725 1275 -790 
+Q 1522 -856 1778 -856 
+Q 2344 -856 2625 -561 
+Q 2906 -266 2906 331 
+L 2906 616 
+Q 2728 306 2450 153 
+Q 2172 0 1784 0 
+Q 1141 0 747 490 
+Q 353 981 353 1791 
+Q 353 2603 747 3093 
+Q 1141 3584 1784 3584 
+Q 2172 3584 2450 3431 
+Q 2728 3278 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 434 
+z
+" transform="scale(0.015625)"/>
+      <path id="t8_bb-DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#t8_bb-DejaVuSans-69"/>
+     <use xlink:href="#t8_bb-DejaVuSans-6e" transform="translate(27.783203 0)"/>
+     <use xlink:href="#t8_bb-DejaVuSans-74" transform="translate(91.162109 0)"/>
+     <use xlink:href="#t8_bb-DejaVuSans-65" transform="translate(130.371094 0)"/>
+     <use xlink:href="#t8_bb-DejaVuSans-67" transform="translate(191.894531 0)"/>
+     <use xlink:href="#t8_bb-DejaVuSans-65" transform="translate(255.371094 0)"/>
+     <use xlink:href="#t8_bb-DejaVuSans-72" transform="translate(316.894531 0)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="g2-t8_bb-p59924f98ef">
+   <rect x="22.48" y="9.72" width="299" height="223.4"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Feasible set, integer points, LP solution (square) and integer solution (star); dashed: the first branching.</figcaption></figure><em>Commentary:</em> the LP point $(2.75,2.25)$ rounds to $(3,2)$, which is infeasible: rounding is not a method. Since the objective has integer coefficients, a node with bound $7.5$ cannot beat an incumbent of 7.</p>
+</div>
+<div class="i-box i-trap"><div class="i-boxt">Trap</div>
+<p>For a <strong>maximisation</strong> the relaxation gives an <em>upper</em> bound; prune when bound $\le$ incumbent. For a minimisation everything is reversed. State which one you use.</p>
+</div></article></div>
+<div class="v-cards cardsv" hidden></div><div class="v-learn learn" hidden></div></main></body></html>
